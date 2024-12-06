@@ -42,10 +42,12 @@ public class SignupWindow extends javax.swing.JFrame {
                 signupButton(sEvent);
             } catch (IOException ex) {
                 Logger.getLogger(SignupWindow.class.getName()).log(Level.SEVERE, null, ex);
+            } catch (Exception ex) {
+                Logger.getLogger(SignupWindow.class.getName()).log(Level.SEVERE, null, ex);
             }
         });
         }
-        private void signupButton(java.awt.event.ActionEvent evt) throws IOException {
+        private void signupButton(java.awt.event.ActionEvent evt) throws IOException, Exception {
         String email = emailField.getText();
         String username = usernameField.getText();
         String password = new String(passwordField.getPassword());

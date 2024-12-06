@@ -4,6 +4,7 @@
  */
 package backend;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -12,8 +13,23 @@ import java.util.UUID;
  * @author Hello
  */
 public class UserFactory {
-    // This method is responsible for creating a new User
-    public static User createUser(String userId, String email, String username, String password, String dateOfBirth,String gender,String status ,String profilePhotoPath, String coverPhotoPath, String bio , List<String> friends) {
-        return new User(UUID.randomUUID().toString(), email, username, password,dateOfBirth,gender,status ,profilePhotoPath, coverPhotoPath, bio, friends);
+
+    // Factory method to create a new User instance
+    public static User createUser(String email, String username, String password, String dateOfBirth, String gender) {
+        return new User(
+            UUID.randomUUID().toString(), // Generate unique user ID
+            email,
+            username,
+            password,
+            dateOfBirth,
+            gender,
+            "offline", // Default status
+            "", // Default profile photo path
+            "", // Default cover photo path
+            "", // Default bio
+            new ArrayList<>(), // Default empty friends list
+            new ArrayList<>(), // Default empty pending friend requests
+            new ArrayList<>()  // Default empty blocked users
+        );
     }
 }
