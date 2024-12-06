@@ -9,7 +9,10 @@ import backend.AuthenticationServiceImp;
 import backend.ControlUser;
 import backend.UserRepo;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
 import java.util.HashMap;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.JOptionPane;
 
 /**
@@ -29,10 +32,16 @@ public class LoginWindow extends javax.swing.JFrame {
         setTitle("Login");
         
         loginBtn.setText("Signup");
-        loginBtn.addActionListener(loEvent -> loginButton(loEvent));
+        loginBtn.addActionListener(loEvent -> {
+            try {
+                loginButton(loEvent);
+            } catch (IOException ex) {
+                Logger.getLogger(LoginWindow.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        });
     }
     
-    private void loginButton(java.awt.event.ActionEvent evt) {
+    private void loginButton(java.awt.event.ActionEvent evt) throws IOException {
         String email = emailField.getText();
         String password = new String(passField.getPassword());
 
@@ -109,9 +118,9 @@ public class LoginWindow extends javax.swing.JFrame {
     /**
      * @param args the command line arguments
      */
-    public static void main(String args[]) {
+    public static void main(String args[]) throws IOException {
         AuthenticationService authenticationService = new AuthenticationServiceImp(new HashMap<>());
-        UserRepo userRepo = new UserRepo(new ObjectMapper());
+        UserRepo userRepo = new UserRepo();
         ControlUser controller = new ControlUser(authenticationService, userRepo);
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">

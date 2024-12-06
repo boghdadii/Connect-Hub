@@ -4,6 +4,7 @@
  */
 package backend;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -12,7 +13,7 @@ import java.util.UUID;
  */
 public class UserFactory {
     // This method is responsible for creating a new User
-    public static User createUser(String email, String username, String password, String dateOfBirth, String gender) {
-        return new User(UUID.randomUUID().toString(), email, username, password, dateOfBirth, gender);
+    public static User createUser(String userId, String email, String username, String password, String dateOfBirth,String gender,String status ,String profilePhotoPath, String coverPhotoPath, String bio , List<String> friends) {
+        return new User(UUID.randomUUID().toString(), email, username, password,dateOfBirth,gender,status ,profilePhotoPath, coverPhotoPath, bio, friends);
     }
 }

@@ -4,7 +4,10 @@
  */
 package backend;
 
-import java.util.Map;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import javax.swing.JOptionPane;
 
 /**
@@ -15,15 +18,15 @@ public class ControlUser {
 
     private AuthenticationService authenticationService;
     private UserRepo userRepository;
-    private Map<String, User> users;
+    private List<User> users;
 
     public ControlUser(AuthenticationService authenticationService, UserRepo userRepository) {
         this.authenticationService = authenticationService;
         this.userRepository = userRepository;
-        this.users = userRepository.loadUsers();
+        this.users = userRepository.getAllUsers();
     }
 
-    public boolean signup(String email, String username, String password, String confirmPassword, String dateOfBirth, String gender) {
+    public boolean signup(String email, String username, String password, String confirmPassword, String dateOfBirth, String gender) throws IOException {
         if (!Validations.validateEmailFormat(email)) {
             JOptionPane.showMessageDialog(null, "Invalid email format.");
             return false;
@@ -39,19 +42,33 @@ public class ControlUser {
             return false;
         }
         
-        if (users.values().stream().anyMatch(user -> user.getEmail().equals(email))) {
+        if (users.stream().anyMatch(user -> user.getEmail().equals(email))) {
             JOptionPane.showMessageDialog(null, "Email already exists.");
             return false; // Email already exists
         }
          
-        User newUser = UserFactory.createUser(email, username, password, dateOfBirth, gender);
-        users.put(newUser.getUserId(), newUser);
-        userRepository.saveUsers(users);
+         // Use the UserFactory to create a new User object
+        User newUser = UserFactory.createUser(
+                UUID.randomUUID().toString(),  // Unique user ID
+                email,
+                username,
+                password,
+                dateOfBirth,
+                gender,
+                "offline", // Default status
+                "", // Default profile photo path
+                "", // Default cover photo path
+                "", // Default bio
+                new ArrayList<>() // Default empty friends list
+        );
+
+        users.add(newUser);
+        userRepository.saveUser(newUser); // Save the new user to the repository
         JOptionPane.showMessageDialog(null, "Signup successful!");
         return true; 
     }
     
-    public boolean login(String email, String password) {
+    public boolean login(String email, String password) throws IOException {
         if (!Validations.validateEmailFormat(email)) {
             JOptionPane.showMessageDialog(null, "Invalid email format.");
             return false;
@@ -62,11 +79,11 @@ public class ControlUser {
             return false;
         }
         
-        User user = users.values().stream().filter(u -> u.getEmail().equals(email)).findFirst().orElse(null);
-        if (user != null && user.getPassword().equals(password)) {
+        User user = users.stream().filter(u -> u.getEmail().equals(email)).findFirst().orElse(null);
+        if (user != null && authenticationService.authenticate(password, user.getPassword())) {
             JOptionPane.showMessageDialog(null, "Login successful!");
             user.setStatus("online");
-            userRepository.saveUsers(users);
+            userRepository.saveUser(user); // Update the user's status in the repository
             return true;
         } else {
             JOptionPane.showMessageDialog(null, "Invalid credentials.");
@@ -74,15 +91,15 @@ public class ControlUser {
         }
     }
     
-    public void logout(String email) {
-        User user = users.values().stream().filter(u -> u.getEmail().equals(email)).findFirst().orElse(null);
+    public void logout(String email) throws IOException {
+        User user = users.stream().filter(u -> u.getEmail().equals(email)).findFirst().orElse(null);
         if (user != null) {
             user.setStatus("offline");
-            userRepository.saveUsers(users);
+            userRepository.saveUser(user); // Update the user's status in the repository
         }
     }
     
     public User getUserByEmail(String email) {
-        return users.values().stream().filter(user -> user.getEmail().equals(email)).findFirst().orElse(null);
+        return users.stream().filter(user -> user.getEmail().equals(email)).findFirst().orElse(null);
     } 
 }

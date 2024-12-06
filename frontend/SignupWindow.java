@@ -11,7 +11,10 @@ import backend.UserRepo;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.IOException;
 import java.util.HashMap;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.*;
 
 /**
@@ -34,9 +37,15 @@ public class SignupWindow extends javax.swing.JFrame {
         genderSelector = new JComboBox<>(new String[]{"Male", "Female"});
         
         signupBtn.setText("Signup");
-        signupBtn.addActionListener(sEvent -> signupButton(sEvent));
+        signupBtn.addActionListener(sEvent -> {
+            try {
+                signupButton(sEvent);
+            } catch (IOException ex) {
+                Logger.getLogger(SignupWindow.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        });
         }
-        private void signupButton(java.awt.event.ActionEvent evt) {
+        private void signupButton(java.awt.event.ActionEvent evt) throws IOException {
         String email = emailField.getText();
         String username = usernameField.getText();
         String password = new String(passwordField.getPassword());
@@ -211,9 +220,9 @@ public class SignupWindow extends javax.swing.JFrame {
     /**
      * @param args the command line arguments
      */
-    public static void main(String args[]) {
+    public static void main(String args[]) throws IOException {
         AuthenticationService authenticationService = new AuthenticationServiceImp(new HashMap<>());
-        UserRepo userRepo = new UserRepo(new ObjectMapper());
+        UserRepo userRepo = new UserRepo();
         ControlUser controller = new ControlUser(authenticationService, userRepo);
         /* Set the Nimbus look and feel */
     /* Set the Nimbus look and feel */

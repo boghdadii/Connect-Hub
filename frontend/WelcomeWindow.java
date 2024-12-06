@@ -11,6 +11,7 @@ import backend.UserRepo;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import frontend.LoginWindow;
 import frontend.SignupWindow;
+import java.io.IOException;
 import java.util.HashMap;
 
 /**
@@ -145,9 +146,9 @@ public class WelcomeWindow extends javax.swing.JFrame {
     /**
      * @param args the command line arguments
      */
-    public static void main(String args[]) {
+    public static void main(String args[]) throws IOException {
         AuthenticationService authenticationService = new AuthenticationServiceImp(new HashMap<>());
-        UserRepo userRepo = new UserRepo(new ObjectMapper());
+        UserRepo userRepo = new UserRepo();
         ControlUser controller = new ControlUser(authenticationService, userRepo);
         /* Set the Nimbus look and feel */
     /* Set the Nimbus look and feel */
