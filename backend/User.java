@@ -4,8 +4,8 @@
  */
 package backend;
 
+import java.util.List;
 import java.util.UUID;
-import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  *
@@ -19,8 +19,12 @@ public class User {
     private String dateOfBirth;
     private String gender;
     private String status;
+    private String profilePhotoPath;
+    private String coverPhotoPath;
+    private String bio;
+    private List<String> friends;
 
-    public User(String userId, String email, String username, String password, String dateOfBirth, String gender) {
+    public User(String userId, String email, String username, String password, String dateOfBirth, String gender, String status, String profilePhotoPath, String coverPhotoPath, String bio, List<String> friends) {
         this.userId = UUID.randomUUID().toString(); //generating unique id for user
         this.email = email;
         this.username = username;
@@ -28,16 +32,14 @@ public class User {
         this.dateOfBirth = dateOfBirth;
         this.gender = gender;
         this.status = status="offline";
+        this.profilePhotoPath=profilePhotoPath;
+        this.coverPhotoPath=coverPhotoPath;
+        this.bio=bio;
+        this.friends=friends;
     }
     
     public User(){
-        this.userId=null;
-        this.email="";
-        this.username="";
-        this.password="";
-        this.dateOfBirth="";
-        this.gender="";
-        this.status="offline";
+        
     }
 
     public String getUserId() {
@@ -94,5 +96,52 @@ public class User {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getProfilePhotoPath() {
+        return profilePhotoPath;
+    }
+
+    public void setProfilePhotoPath(String profilePhotoPath) {
+        this.profilePhotoPath = profilePhotoPath;
+    }
+
+    public String getCoverPhotoPath() {
+        return coverPhotoPath;
+    }
+
+    public void setCoverPhotoPath(String coverPhotoPath) {
+        this.coverPhotoPath = coverPhotoPath;
+    }
+
+    public String getBio() {
+        return bio;
+    }
+
+    public void setBio(String bio) {
+        this.bio = bio;
+    }
+
+    public java.util.List<String> getFriends() {
+        return friends;
+    }
+
+    public void setFriends(java.util.List<String> friends) {
+        this.friends = friends;
+    }
+    
+    // method to add friend
+    public void addFriend(String frirndId){
+        friends.add(frirndId);
+    }
+    
+    // method to remove friend
+    public void removeFriend(String friendId){
+        friends.remove(friendId);
+    }
+    
+    @Override
+    public String toString() {
+        return "User{" + "userId=" + userId + ", username=" + username + ", email=" + email + ", Password=" + password + ", profilePhotoPath=" + profilePhotoPath + ", coverPhotoPath=" + coverPhotoPath + ", bio=" + bio + ", status=" + status + ", friends=" + friends + '}';
     }
 }
