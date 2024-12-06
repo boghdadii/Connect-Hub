@@ -37,6 +37,6 @@ public class PostRepo {
     }
     
     public List<Post> findPostsByUserId(String userId) {
-        return posts.stream().filter(post -> post.getAuthorID().equals(userId)).collect(Collectors.toList());
+        return posts.stream().filter(post -> post.getAuthorId().equals(userId)).collect(Collectors.toList());
     }
 }

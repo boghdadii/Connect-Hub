@@ -1,13 +1,23 @@
 package backend;
 
+
 import java.time.LocalDateTime;
 
-public class Post extends Content{
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+
+/**
+ *
+ * @author Hello
+ */
+public class Post {
     private String postId;// Unique ID for the post
-    private String authorId;
-    private String content;
-    private String timestamp;
-    private String imagePath;
+    private String authorId;// ID of the user who created the post
+    private String content;// Text content of the post
+    private String timestamp;// Timestamp when the post was created
+    private String imagePath; // Path to an optional attached image
 
     //default constructor
     public Post() {
@@ -38,6 +48,37 @@ public class Post extends Content{
         this.postId = postId;
     }
 
+    public String getAuthorId() {
+        return authorId;
+    }
+
+    public void setAuthorId(String authorId) {
+        this.authorId = authorId;
+    }
+
+    public String getContent() {
+        return content;
+    }
+
+    public void setContent(String content) {
+        this.content = content;
+    }
+
+    public String getTimestamp() {
+        return timestamp;
+    }
+
+    public void setTimestamp(String timestamp) {
+        this.timestamp = timestamp;
+    }
+
+    public String getImagePath() {
+        return imagePath;
+    }
+
+    public void setImagePath(String imagePath) {
+        this.imagePath = imagePath;
+    }
     
     @Override
     public String toString() {

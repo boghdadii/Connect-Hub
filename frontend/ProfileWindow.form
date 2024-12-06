@@ -24,19 +24,18 @@
     <DimensionLayout dim="0">
       <Group type="103" groupAlignment="0" attributes="0">
           <Group type="102" alignment="0" attributes="0">
-              <Group type="103" groupAlignment="1" max="-2" attributes="0">
-                  <Component id="coverPhotoPanel" alignment="0" max="32767" attributes="0"/>
-                  <Group type="102" attributes="0">
-                      <EmptySpace max="-2" attributes="0"/>
-                      <Group type="103" groupAlignment="0" attributes="0">
-                          <Component id="profilePhotoBtn" alignment="0" min="-2" pref="169" max="-2" attributes="0"/>
-                          <Component id="profilePhotoPanel" alignment="0" min="-2" max="-2" attributes="0"/>
-                      </Group>
-                      <EmptySpace min="-2" pref="5" max="-2" attributes="0"/>
-                      <Component id="jPanel1" min="-2" max="-2" attributes="0"/>
-                  </Group>
-              </Group>
+              <Component id="coverPhotoPanel" max="32767" attributes="0"/>
               <EmptySpace max="32767" attributes="0"/>
+          </Group>
+          <Group type="102" alignment="1" attributes="0">
+              <EmptySpace max="-2" attributes="0"/>
+              <Group type="103" groupAlignment="0" attributes="0">
+                  <Component id="profilePhotoBtn" alignment="0" min="-2" pref="169" max="-2" attributes="0"/>
+                  <Component id="profilePhotoPanel" alignment="0" min="-2" max="-2" attributes="0"/>
+              </Group>
+              <EmptySpace max="-2" attributes="0"/>
+              <Component id="jPanel1" min="-2" max="-2" attributes="0"/>
+              <EmptySpace min="-2" pref="5" max="-2" attributes="0"/>
           </Group>
       </Group>
     </DimensionLayout>
@@ -44,16 +43,20 @@
       <Group type="103" groupAlignment="0" attributes="0">
           <Group type="102" alignment="0" attributes="0">
               <Component id="coverPhotoPanel" min="-2" max="-2" attributes="0"/>
-              <EmptySpace max="-2" attributes="0"/>
               <Group type="103" groupAlignment="0" attributes="0">
                   <Group type="102" attributes="0">
+                      <EmptySpace max="-2" attributes="0"/>
                       <Component id="profilePhotoPanel" min="-2" max="-2" attributes="0"/>
                       <EmptySpace max="-2" attributes="0"/>
                       <Component id="profilePhotoBtn" min="-2" max="-2" attributes="0"/>
+                      <EmptySpace pref="341" max="32767" attributes="0"/>
                   </Group>
-                  <Component id="jPanel1" min="-2" max="-2" attributes="0"/>
+                  <Group type="102" alignment="1" attributes="0">
+                      <EmptySpace max="32767" attributes="0"/>
+                      <Component id="jPanel1" min="-2" max="-2" attributes="0"/>
+                      <EmptySpace max="-2" attributes="0"/>
+                  </Group>
               </Group>
-              <EmptySpace pref="17" max="32767" attributes="0"/>
           </Group>
       </Group>
     </DimensionLayout>
@@ -66,17 +69,13 @@
           <Group type="103" groupAlignment="0" attributes="0">
               <Group type="102" alignment="0" attributes="0">
                   <EmptySpace max="-2" attributes="0"/>
-                  <Component id="coverPhotoLabel" max="32767" attributes="0"/>
-                  <EmptySpace max="-2" attributes="0"/>
+                  <Component id="coverPhotoLabel" pref="1368" max="32767" attributes="0"/>
               </Group>
           </Group>
         </DimensionLayout>
         <DimensionLayout dim="1">
           <Group type="103" groupAlignment="0" attributes="0">
-              <Group type="102" alignment="0" attributes="0">
-                  <Component id="coverPhotoLabel" pref="274" max="32767" attributes="0"/>
-                  <EmptySpace max="-2" attributes="0"/>
-              </Group>
+              <Component id="coverPhotoLabel" alignment="0" pref="280" max="32767" attributes="0"/>
           </Group>
         </DimensionLayout>
       </Layout>
@@ -96,39 +95,32 @@
         <DimensionLayout dim="0">
           <Group type="103" groupAlignment="0" attributes="0">
               <Group type="102" attributes="0">
-                  <Group type="103" groupAlignment="0" attributes="0">
-                      <Component id="coverPhotoBtn" alignment="0" max="32767" attributes="0"/>
-                      <Group type="102" alignment="0" attributes="0">
-                          <EmptySpace min="-2" pref="72" max="-2" attributes="0"/>
-                          <Group type="103" groupAlignment="0" attributes="0">
-                              <Component id="jLabel4" alignment="0" min="-2" pref="144" max="-2" attributes="0"/>
-                              <Component id="bioLabel" alignment="0" min="-2" pref="94" max="-2" attributes="0"/>
-                              <Component id="newPassLabel" alignment="0" min="-2" pref="94" max="-2" attributes="0"/>
-                              <Component id="confPassLabel" alignment="0" min="-2" pref="109" max="-2" attributes="0"/>
-                              <Component id="jLabel1" alignment="0" min="-2" pref="130" max="-2" attributes="0"/>
-                          </Group>
-                          <EmptySpace min="87" pref="6" max="32767" attributes="0"/>
-                          <Group type="103" groupAlignment="0" attributes="0">
-                              <Group type="102" attributes="0">
-                                  <Group type="103" groupAlignment="0" attributes="0">
-                                      <Component id="bioField" min="-2" pref="397" max="-2" attributes="0"/>
-                                      <Component id="emailLabel" min="-2" pref="220" max="-2" attributes="0"/>
-                                      <Component id="newPassField" min="-2" pref="397" max="-2" attributes="0"/>
-                                      <Component id="confPassField" min="-2" pref="397" max="-2" attributes="0"/>
-                                      <Component id="saveChangesBtn" alignment="0" min="-2" pref="397" max="-2" attributes="0"/>
-                                  </Group>
-                                  <EmptySpace min="0" pref="552" max="32767" attributes="0"/>
-                              </Group>
-                              <Component id="postsBtn" alignment="1" min="-2" pref="99" max="-2" attributes="0"/>
-                              <Group type="102" alignment="1" attributes="0">
-                                  <Component id="userLabel" min="-2" pref="166" max="-2" attributes="0"/>
-                                  <EmptySpace max="32767" attributes="0"/>
-                                  <Component id="friendsBtn" min="-2" pref="99" max="-2" attributes="0"/>
-                              </Group>
-                          </Group>
-                      </Group>
-                  </Group>
+                  <Component id="coverPhotoBtn" max="32767" attributes="0"/>
                   <EmptySpace max="-2" attributes="0"/>
+              </Group>
+              <Group type="102" attributes="0">
+                  <EmptySpace min="-2" pref="72" max="-2" attributes="0"/>
+                  <Group type="103" groupAlignment="0" attributes="0">
+                      <Component id="jLabel4" alignment="0" min="-2" pref="144" max="-2" attributes="0"/>
+                      <Component id="bioLabel" alignment="0" min="-2" pref="94" max="-2" attributes="0"/>
+                      <Component id="newPassLabel" alignment="0" min="-2" pref="94" max="-2" attributes="0"/>
+                      <Component id="confPassLabel" alignment="0" min="-2" pref="109" max="-2" attributes="0"/>
+                      <Component id="jLabel1" alignment="0" min="-2" pref="130" max="-2" attributes="0"/>
+                  </Group>
+                  <EmptySpace min="87" pref="6" max="32767" attributes="0"/>
+                  <Group type="103" groupAlignment="0" attributes="0">
+                      <Component id="newPassField" min="-2" pref="397" max="-2" attributes="0"/>
+                      <Component id="confPassField" min="-2" pref="397" max="-2" attributes="0"/>
+                      <Component id="saveChangesBtn" alignment="0" min="-2" pref="397" max="-2" attributes="0"/>
+                      <Component id="userLabel" alignment="0" min="-2" pref="166" max="-2" attributes="0"/>
+                      <Component id="bioField" alignment="0" min="-2" pref="397" max="-2" attributes="0"/>
+                      <Component id="emailLabel" alignment="0" min="-2" pref="220" max="-2" attributes="0"/>
+                  </Group>
+                  <EmptySpace pref="437" max="32767" attributes="0"/>
+                  <Group type="103" groupAlignment="0" max="-2" attributes="0">
+                      <Component id="friendsBtn" pref="130" max="32767" attributes="0"/>
+                      <Component id="postsBtn" alignment="1" max="32767" attributes="0"/>
+                  </Group>
               </Group>
           </Group>
         </DimensionLayout>
@@ -136,29 +128,35 @@
           <Group type="103" groupAlignment="0" attributes="0">
               <Group type="102" alignment="0" attributes="0">
                   <Component id="coverPhotoBtn" min="-2" max="-2" attributes="0"/>
-                  <EmptySpace min="-2" pref="19" max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="0" attributes="0">
-                      <Component id="jLabel1" min="-2" pref="32" max="-2" attributes="0"/>
                       <Group type="102" attributes="0">
+                          <EmptySpace min="-2" pref="19" max="-2" attributes="0"/>
                           <Group type="103" groupAlignment="0" attributes="0">
-                              <Component id="friendsBtn" min="-2" pref="31" max="-2" attributes="0"/>
-                              <Component id="userLabel" alignment="0" min="-2" pref="32" max="-2" attributes="0"/>
+                              <Component id="jLabel1" min="-2" pref="32" max="-2" attributes="0"/>
+                              <Component id="userLabel" min="-2" pref="32" max="-2" attributes="0"/>
                           </Group>
-                          <EmptySpace max="-2" attributes="0"/>
+                      </Group>
+                      <Group type="102" alignment="0" attributes="0">
+                          <EmptySpace min="-2" pref="30" max="-2" attributes="0"/>
                           <Component id="postsBtn" min="-2" pref="31" max="-2" attributes="0"/>
                       </Group>
                   </Group>
-                  <EmptySpace min="-2" pref="2" max="-2" attributes="0"/>
-                  <Group type="103" groupAlignment="0" attributes="0">
-                      <Component id="jLabel4" min="-2" pref="32" max="-2" attributes="0"/>
-                      <Component id="emailLabel" min="-2" pref="32" max="-2" attributes="0"/>
-                  </Group>
-                  <EmptySpace min="-2" pref="38" max="-2" attributes="0"/>
-                  <Group type="103" groupAlignment="3" attributes="0">
-                      <Component id="bioLabel" alignment="3" min="-2" pref="32" max="-2" attributes="0"/>
-                      <Component id="bioField" alignment="3" min="-2" pref="52" max="-2" attributes="0"/>
-                  </Group>
                   <EmptySpace min="-2" pref="29" max="-2" attributes="0"/>
+                  <Group type="103" groupAlignment="0" attributes="0">
+                      <Group type="102" attributes="0">
+                          <Group type="103" groupAlignment="0" attributes="0">
+                              <Component id="jLabel4" min="-2" pref="32" max="-2" attributes="0"/>
+                              <Component id="emailLabel" min="-2" pref="32" max="-2" attributes="0"/>
+                          </Group>
+                          <EmptySpace min="-2" pref="32" max="-2" attributes="0"/>
+                          <Group type="103" groupAlignment="3" attributes="0">
+                              <Component id="bioLabel" alignment="3" min="-2" pref="32" max="-2" attributes="0"/>
+                              <Component id="bioField" alignment="3" min="-2" pref="52" max="-2" attributes="0"/>
+                          </Group>
+                      </Group>
+                      <Component id="friendsBtn" min="-2" pref="31" max="-2" attributes="0"/>
+                  </Group>
+                  <EmptySpace min="-2" pref="35" max="-2" attributes="0"/>
                   <Group type="103" groupAlignment="3" attributes="0">
                       <Component id="newPassLabel" alignment="3" min="-2" pref="32" max="-2" attributes="0"/>
                       <Component id="newPassField" alignment="3" min="-2" pref="51" max="-2" attributes="0"/>
@@ -224,15 +222,18 @@
             <Property name="text" type="java.lang.String" value="Posts"/>
           </Properties>
         </Component>
-        <Component class="javax.swing.JButton" name="friendsBtn">
-          <Properties>
-            <Property name="text" type="java.lang.String" value="Friends"/>
-          </Properties>
-        </Component>
         <Component class="javax.swing.JButton" name="coverPhotoBtn">
           <Properties>
             <Property name="text" type="java.lang.String" value="Upload Cover Photo"/>
           </Properties>
+        </Component>
+        <Component class="javax.swing.JButton" name="friendsBtn">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Friends"/>
+          </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="friendsBtnActionPerformed"/>
+          </Events>
         </Component>
       </SubComponents>
     </Container>

@@ -45,9 +45,16 @@ import java.util.stream.Collectors;
 
         // Find user by ID
         public Optional<User> findById(String userId) {
+            System.out.println("Looking for user ID: " + userId); // Debugging
             return users.stream()
-                    .filter(user -> user.getUserId().equals(userId)) // filter users by user id
-                    .findFirst(); // return first user that matches with the user id
+                    .filter(user -> user.getUserId().equals(userId)) // Find user by ID
+                    .findFirst();
+        }
+        
+        public Optional<User> findByEmail(String email) {
+            return users.stream()
+                    .filter(user -> user.getEmail().equalsIgnoreCase(email))
+                    .findFirst();
         }
 
         public void updateProfilePhoto(String userId, String profilePhotoPath) throws IOException {

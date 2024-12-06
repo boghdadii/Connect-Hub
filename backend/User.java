@@ -4,6 +4,7 @@
  */
 package backend;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -23,23 +24,29 @@ public class User {
     private String coverPhotoPath;
     private String bio;
     private List<String> friends;
+    private List<String> pendingFriendRequests;
+    private List<String> blockedUsers;
 
-    public User(String userId, String email, String username, String password, String dateOfBirth, String gender, String status, String profilePhotoPath, String coverPhotoPath, String bio, List<String> friends) {
-        this.userId = UUID.randomUUID().toString(); //generating unique id for user
+    public User(String userId, String email, String username, String password, String dateOfBirth, String gender, String status, String profilePhotoPath, String coverPhotoPath, String bio, List<String> friends, List<String> pendingFriendRequests, List<String> blockedUsers) {
+        this.userId = UUID.randomUUID().toString();
         this.email = email;
         this.username = username;
-        this.password=password;
+        this.password = password;
         this.dateOfBirth = dateOfBirth;
         this.gender = gender;
-        this.status = status="offline";
-        this.profilePhotoPath=profilePhotoPath;
-        this.coverPhotoPath=coverPhotoPath;
-        this.bio=bio;
-        this.friends=friends;
+        this.status = status;
+        this.profilePhotoPath = profilePhotoPath;
+        this.coverPhotoPath = coverPhotoPath;
+        this.bio = bio;
+        this.friends = friends;
+        this.pendingFriendRequests = pendingFriendRequests;
+        this.blockedUsers = blockedUsers;
     }
-    
-    public User(){
-        
+
+    public User() {
+        this.friends = new ArrayList<>();
+        this.pendingFriendRequests = new ArrayList<>();
+        this.blockedUsers = new ArrayList<>();
     }
 
     public String getUserId() {
@@ -50,20 +57,20 @@ public class User {
         this.userId = userId;
     }
 
-    public String getUsername() {
-        return username;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
     public String getEmail() {
         return email;
     }
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
     }
 
     public String getPassword() {
@@ -122,26 +129,60 @@ public class User {
         this.bio = bio;
     }
 
-    public java.util.List<String> getFriends() {
+    public List<String> getFriends() {
         return friends;
     }
 
-    public void setFriends(java.util.List<String> friends) {
+    public void setFriends(List<String> friends) {
         this.friends = friends;
     }
-    
-    // method to add friend
-    public void addFriend(String frirndId){
-        friends.add(frirndId);
+
+    public List<String> getPendingFriendRequests() {
+        return pendingFriendRequests;
     }
-    
-    // method to remove friend
-    public void removeFriend(String friendId){
+
+    public void setPendingFriendRequests(List<String> pendingFriendRequests) {
+        this.pendingFriendRequests = pendingFriendRequests;
+    }
+
+    public List<String> getBlockedUsers() {
+        return blockedUsers;
+    }
+
+    public void setBlockedUsers(List<String> blockedUsers) {
+        this.blockedUsers = blockedUsers;
+    }
+
+    public void addFriend(String friendId) {
+        friends.add(friendId);
+    }
+
+    public void removeFriend(String friendId) {
         friends.remove(friendId);
     }
-    
+
+    public void addPendingRequest(String senderId) {
+        pendingFriendRequests.add(senderId);
+    }
+
+    public void removePendingRequest(String senderId) {
+        pendingFriendRequests.remove(senderId);
+    }
+
+    public void blockUser(String userId) {
+        blockedUsers.add(userId);
+    }
+
     @Override
     public String toString() {
-        return "User{" + "userId=" + userId + ", username=" + username + ", email=" + email + ", Password=" + password + ", profilePhotoPath=" + profilePhotoPath + ", coverPhotoPath=" + coverPhotoPath + ", bio=" + bio + ", status=" + status + ", friends=" + friends + '}';
+        return "User{" +
+                "userId='" + userId + '\'' +
+                ", email='" + email + '\'' +
+                ", username='" + username + '\'' +
+                ", status='" + status + '\'' +
+                ", friends=" + friends +
+                ", pendingFriendRequests=" + pendingFriendRequests +
+                ", blockedUsers=" + blockedUsers +
+                '}';
     }
 }

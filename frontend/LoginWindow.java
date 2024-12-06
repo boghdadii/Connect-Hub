@@ -31,7 +31,7 @@ public class LoginWindow extends javax.swing.JFrame {
         
         setTitle("Login");
         
-        loginBtn.setText("Login");
+        loginBtn.setText("Signup");
         loginBtn.addActionListener(loEvent -> {
             try {
                 loginButton(loEvent);
