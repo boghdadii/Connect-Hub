@@ -4,14 +4,15 @@
  */
 package frontend;
 
-import backend.AuthenticationService;
-import backend.AuthenticationServiceImp;
-import backend.ControlUser;
-import backend.UserRepo;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import backend.Validations.AuthenticationService;
+import backend.Validations.AuthenticationServiceImp;
+import backend.user.ControlUser;
+import backend.user.UserRepo;
+
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.HashMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -31,6 +32,7 @@ public class SignupWindow extends javax.swing.JFrame {
     
     public SignupWindow(ControlUser controller) {
         initComponents();
+        setLocationRelativeTo(null);
         this.controller=controller;
         
         setTitle("Signup");
@@ -55,6 +57,11 @@ public class SignupWindow extends javax.swing.JFrame {
         String dob = dobField.getText();
         String gender = genderSelector.getSelectedItem().toString();
 
+        if (!isValidDate(dob)) {
+            JOptionPane.showMessageDialog(this, "Invalid date format. Please use DD/MM/YYYY.");
+            return;
+        }
+        
         if (!password.equals(confirmPassword)) {
             JOptionPane.showMessageDialog(this, "Passwords do not match.");
             return;
@@ -62,13 +69,21 @@ public class SignupWindow extends javax.swing.JFrame {
 
         if (controller.signup(email, username, password,confirmPassword ,dob, gender)) {
             JOptionPane.showMessageDialog(this, "Signup successful!");
-            // Close SignupWindow and go back to WelcomeWindow
             this.setVisible(false);
-            // Show the WelcomeWindow
             WelcomeWindow welcomeWindow = new WelcomeWindow(controller);
             welcomeWindow.setVisible(true);
         } else {
             JOptionPane.showMessageDialog(this, "Signup failed. Email may already exist.");
+        }
+    }
+        
+        private boolean isValidDate(String date) {
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        try {
+            LocalDate.parse(date, formatter); // Will throw an exception if invalid
+            return true;
+        } catch (DateTimeParseException e) {
+            return false;
         }
     }
     

@@ -1,17 +1,12 @@
-/*
+package backend.user;/*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package backend;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- *
- * @author Hello
- */
 public class User {
     private String userId;
     private String email;
@@ -26,8 +21,12 @@ public class User {
     private List<String> friends;
     private List<String> pendingFriendRequests;
     private List<String> blockedUsers;
+    private List<String> sentFriendRequests; // NEW: Track sent friend requests
 
-    public User(String userId, String email, String username, String password, String dateOfBirth, String gender, String status, String profilePhotoPath, String coverPhotoPath, String bio, List<String> friends, List<String> pendingFriendRequests, List<String> blockedUsers) {
+    // Constructor with parameters
+    public User(String userId, String email, String username, String password, String dateOfBirth, String gender,
+                String status, String profilePhotoPath, String coverPhotoPath, String bio, List<String> friends,
+                List<String> pendingFriendRequests, List<String> blockedUsers, List<String> sentFriendRequests) {
         this.userId = UUID.randomUUID().toString();
         this.email = email;
         this.username = username;
@@ -41,12 +40,32 @@ public class User {
         this.friends = friends;
         this.pendingFriendRequests = pendingFriendRequests;
         this.blockedUsers = blockedUsers;
+        this.sentFriendRequests = sentFriendRequests;
     }
 
     public User() {
         this.friends = new ArrayList<>();
         this.pendingFriendRequests = new ArrayList<>();
         this.blockedUsers = new ArrayList<>();
+        this.sentFriendRequests = new ArrayList<>();
+    }
+
+    public List<String> getSentFriendRequests() {
+        return sentFriendRequests;
+    }
+
+    public void setSentFriendRequests(List<String> sentFriendRequests) {
+        this.sentFriendRequests = sentFriendRequests;
+    }
+
+    public void addSentFriendRequest(String receiverId) {
+        if (!sentFriendRequests.contains(receiverId)) {
+            sentFriendRequests.add(receiverId);
+        }
+    }
+
+    public void removeSentFriendRequest(String receiverId) {
+        sentFriendRequests.remove(receiverId);
     }
 
     public String getUserId() {
@@ -154,7 +173,9 @@ public class User {
     }
 
     public void addFriend(String friendId) {
-        friends.add(friendId);
+        if (!friends.contains(friendId)) {
+            friends.add(friendId);
+        }
     }
 
     public void removeFriend(String friendId) {
@@ -162,7 +183,9 @@ public class User {
     }
 
     public void addPendingRequest(String senderId) {
-        pendingFriendRequests.add(senderId);
+        if (!pendingFriendRequests.contains(senderId)) {
+            pendingFriendRequests.add(senderId);
+        }
     }
 
     public void removePendingRequest(String senderId) {
@@ -170,7 +193,9 @@ public class User {
     }
 
     public void blockUser(String userId) {
-        blockedUsers.add(userId);
+        if (!blockedUsers.contains(userId)) {
+            blockedUsers.add(userId);
+        }
     }
 
     @Override
@@ -183,6 +208,8 @@ public class User {
                 ", friends=" + friends +
                 ", pendingFriendRequests=" + pendingFriendRequests +
                 ", blockedUsers=" + blockedUsers +
+                ", sentFriendRequests=" + sentFriendRequests +
                 '}';
     }
 }
+

@@ -4,7 +4,7 @@
  */
 package frontend;
 
-import backend.Post;
+import backend.content.Post;
 
 import javax.swing.*;
 import java.awt.*;
@@ -23,7 +23,7 @@ public class PostPanel extends javax.swing.JPanel {
         setBorder(BorderFactory.createTitledBorder(""));
         PostAccName.setText(post.getAuthorID());
         postTime.setText(post.getTimestamp().toString());
-
+//        jScrollPane2.setVisible(false);
         ImageIcon icon=new ImageIcon(post.getImagePath());
         Image image = icon.getImage().getScaledInstance(30,30,Image.SCALE_SMOOTH);
         ProfilePicLabel.setIcon(new ImageIcon(image));

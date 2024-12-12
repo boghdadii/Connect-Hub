@@ -4,13 +4,12 @@
  */
 package frontend;
 
-import backend.AuthenticationService;
-import backend.AuthenticationServiceImp;
-import backend.ControlUser;
-import backend.UserRepo;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import frontend.LoginWindow;
-import frontend.SignupWindow;
+import backend.Validations.AuthenticationService;
+
+import backend.Validations.AuthenticationServiceImp;
+import backend.user.ControlUser;
+import backend.user.UserRepo;
+
 import java.io.IOException;
 import java.util.HashMap;
 
@@ -29,6 +28,7 @@ public class WelcomeWindow extends javax.swing.JFrame {
     public WelcomeWindow(ControlUser controller) {
         this.controller=controller;
         initComponents();
+        setLocationRelativeTo(null);
         
         setTitle("Welcome to Connect Hub");
         

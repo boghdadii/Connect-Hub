@@ -1,8 +1,7 @@
-/*
+package backend.user;/*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package backend;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -10,7 +9,6 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -32,7 +30,7 @@ import java.util.stream.Collectors;
             File file = new File(USERS_FILE);
             if (file.exists()) {
                 users = mapper.readValue(file, new TypeReference<List<User>>() {
-                }); // read json to java object // TypeReference<List<User>>() {} -> Specifies the type of data being read
+                }); // read json to java object
             } else {
                 users = new ArrayList<>(); // empty arraylist created 
                 saveUsers(); // Create an empty file if it doesn't exist
@@ -50,6 +48,14 @@ import java.util.stream.Collectors;
                     .filter(user -> user.getUserId().equals(userId)) // Find user by ID
                     .findFirst();
         }
+        
+        // Find user by username
+        public Optional<User> findByUsername(String username) {
+            return users.stream()
+                    .filter(user -> user.getUsername().equalsIgnoreCase(username))
+                    .findFirst();
+        }
+
         
         public Optional<User> findByEmail(String email) {
             return users.stream()
@@ -137,7 +143,6 @@ import java.util.stream.Collectors;
             Optional<User> userOptional = findById(userId);
             if (userOptional.isPresent()) {
                 User user = userOptional.get(); // unwrap user object
-                // Assuming a friends field exists in User containing the list of friend IDs
                 return user.getFriends().stream()
                         .map(friendId -> findById(friendId).orElse(null))
                         .filter(friend -> friend != null)

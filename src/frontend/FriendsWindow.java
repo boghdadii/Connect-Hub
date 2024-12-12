@@ -4,11 +4,11 @@
  */
 package frontend;
 
-import backend.FriendService;
-import backend.PostRepo;
-import backend.Profile;
-import backend.User;
-import backend.UserRepo;
+import backend.friend.FriendService;
+import backend.content.PostRepo;
+import backend.user.Profile;
+import backend.user.User;
+import backend.user.UserRepo;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.io.IOException;
@@ -33,12 +33,24 @@ public class FriendsWindow extends JFrame {
         setSize(600, 400);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLayout(new BorderLayout());
+        setLocationRelativeTo(null);
 
         // Create Tabs for Friend Management
         JTabbedPane tabbedPane = new JTabbedPane();
         tabbedPane.addTab("Friend Requests", createFriendRequestsPanel());
         tabbedPane.addTab("Friend List", createFriendListPanel());
         tabbedPane.addTab("Friend Suggestions", createFriendSuggestionsPanel());
+        
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JButton refreshButton = new JButton("Refresh");
+        buttonPanel.add(refreshButton);
+        add(buttonPanel, BorderLayout.SOUTH);
+
+        refreshButton.addActionListener(e -> {
+            dispose();
+            new FriendsWindow(friendService, profileManager, loggedInUserId, userRepo).setVisible(true); // Open a new instance
+        });
+
 
         add(tabbedPane, BorderLayout.CENTER);
         
@@ -63,7 +75,7 @@ public class FriendsWindow extends JFrame {
         acceptButton.addActionListener(e -> {
             int selectedIndex = requestsList.getSelectedIndex();
             if (selectedIndex != -1) {
-                String requesterDetails = listModel.get(selectedIndex); // e.g., "username (email)"
+                String requesterDetails = listModel.get(selectedIndex); // "username (email)"
                 try {
                     String senderId = extractUserIdFromDisplay(requesterDetails); // Get user ID
                     friendService.acceptFriendRequest(loggedInUserId, senderId);
@@ -78,9 +90,9 @@ public class FriendsWindow extends JFrame {
         declineButton.addActionListener(e -> {
             int selectedIndex = requestsList.getSelectedIndex();
             if (selectedIndex != -1) {
-                String requesterDetails = listModel.get(selectedIndex); // e.g., "username (email)"
+                String requesterDetails = listModel.get(selectedIndex);
                 try {
-                    String senderId = extractUserIdFromDisplay(requesterDetails); // Get user ID
+                    String senderId = extractUserIdFromDisplay(requesterDetails);
                     friendService.declineFriendRequest(loggedInUserId, senderId);
                     listModel.remove(selectedIndex);
                     JOptionPane.showMessageDialog(this, "Friend request declined.");
@@ -102,57 +114,75 @@ public class FriendsWindow extends JFrame {
 
     // Panel to handle friend list
     private JPanel createFriendListPanel() {
-        JPanel panel = new JPanel(new BorderLayout());
-        DefaultListModel<String> listModel = new DefaultListModel<>();
-        JList<String> friendsList = new JList<>(listModel);
-        JScrollPane scrollPane = new JScrollPane(friendsList);
+    JPanel panel = new JPanel(new BorderLayout());
+    DefaultListModel<String> listModel = new DefaultListModel<>();
+    JList<String> friendsList = new JList<>(listModel);
+    JScrollPane scrollPane = new JScrollPane(friendsList);
 
-        JButton blockButton = new JButton("Block");
-        JButton removeButton = new JButton("Remove");
+    JButton blockButton = new JButton("Block");
+    JButton removeButton = new JButton("Remove");
 
-        List<User> friends = profileManager.getFriends(loggedInUserId);
-        for (User friend : friends) {
-            listModel.addElement(friend.getUsername() + " (" + friend.getEmail() + ")");
-        }
-
-        blockButton.addActionListener(e -> {
-            int selectedIndex = friendsList.getSelectedIndex();
-            if (selectedIndex != -1) {
-                String friendId = listModel.getElementAt(selectedIndex).split(" \\(")[0];
-                try {
-                    friendService.blockUser(loggedInUserId, friendId);
-                    listModel.remove(selectedIndex);
-                    JOptionPane.showMessageDialog(this, "Friend blocked.");
-                } catch (Exception ex) {
-                    JOptionPane.showMessageDialog(this, ex.getMessage());
-                }
-            }
-        });
-
-       removeButton.addActionListener(e -> {
-            int selectedIndex = friendsList.getSelectedIndex();
-            if (selectedIndex != -1) {
-                String friendDetails = listModel.get(selectedIndex); // e.g., "amein (am@gmail.com)"
-                try {
-                    String friendId = extractUserIdFromDisplay(friendDetails); // Get the user ID
-                    friendService.removeFriend(loggedInUserId, friendId); // Directly pass the String userId
-                    listModel.remove(selectedIndex); // Remove from UI
-                    JOptionPane.showMessageDialog(this, "Friend removed successfully.");
-                } catch (Exception ex) {
-                    JOptionPane.showMessageDialog(this, ex.getMessage());
-                }
-            }
-        });
-
-        panel.add(scrollPane, BorderLayout.CENTER);
-
-        JPanel buttonPanel = new JPanel(new FlowLayout());
-        buttonPanel.add(blockButton);
-        buttonPanel.add(removeButton);
-        panel.add(buttonPanel, BorderLayout.SOUTH);
-
-        return panel;
+    // Load friend list
+    List<User> friends = profileManager.getFriends(loggedInUserId);
+    for (User friend : friends) {
+        listModel.addElement(friend.getUsername() + " (" + friend.getEmail() + ")");
     }
+
+    // Block Friend Button Logic
+    blockButton.addActionListener(e -> {
+        int selectedIndex = friendsList.getSelectedIndex();
+        if (selectedIndex != -1) {
+            String friendDetails = listModel.get(selectedIndex);
+            try {
+                String friendId = extractUserIdFromDisplay(friendDetails); // Extract user ID
+
+                // Block the friend and remove from friends list
+                friendService.blockUser(loggedInUserId, friendId);
+                friendService.removeFriend(loggedInUserId, friendId); // Remove the friend
+                friendService.removeFriend(friendId, loggedInUserId); // Remove the blocker from blocked friend's list
+
+                listModel.removeElementAt(selectedIndex); // Update the UI
+                JOptionPane.showMessageDialog(this, "Friend blocked and removed successfully.");
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+            }
+        } else {
+            JOptionPane.showMessageDialog(this, "Please select a friend to block.");
+        }
+    });
+
+    // Remove Friend Button Logic
+    removeButton.addActionListener(e -> {
+        int selectedIndex = friendsList.getSelectedIndex();
+        if (selectedIndex != -1) {
+            String friendDetails = listModel.get(selectedIndex);
+            try {
+                String friendId = extractUserIdFromDisplay(friendDetails);
+
+                // Remove the friend from the friend list only
+                friendService.removeFriend(loggedInUserId, friendId);
+                friendService.removeFriend(friendId, loggedInUserId);
+
+                listModel.removeElementAt(selectedIndex); // Update the UI
+                JOptionPane.showMessageDialog(this, "Friend removed successfully.");
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Error: " + ex.getMessage());
+            }
+        } else {
+            JOptionPane.showMessageDialog(this, "Please select a friend to remove.");
+        }
+    });
+
+    panel.add(scrollPane, BorderLayout.CENTER);
+
+    JPanel buttonPanel = new JPanel(new FlowLayout());
+    buttonPanel.add(blockButton);
+    buttonPanel.add(removeButton);
+    panel.add(buttonPanel, BorderLayout.SOUTH);
+
+    return panel;
+}
+
 
     // Panel to handle friend suggestions
     private JPanel createFriendSuggestionsPanel() {
@@ -163,38 +193,49 @@ public class FriendsWindow extends JFrame {
 
         JButton sendRequestButton = new JButton("Send Friend Request");
 
-        List<User> suggestions = friendService.suggestFriends(loggedInUserId);
-        for (User suggestion : suggestions) {
-            listModel.addElement(suggestion.getUsername() + " (" + suggestion.getEmail() + ")");
+        try {
+            // Get friend suggestions
+            List<User> suggestions = friendService.suggestFriends(loggedInUserId);
+            User loggedInUser = userRepo.findById(loggedInUserId)
+                    .orElseThrow(() -> new IllegalArgumentException("Logged-in user not found"));
+
+            List<String> sentRequests = loggedInUser.getSentFriendRequests(); // Get the list of already sent friend requests
+
+            // Add suggestions excluding already sent friend requests
+            for (User suggestion : suggestions) {
+                if (!sentRequests.contains(suggestion.getUserId())) {
+                    listModel.addElement(suggestion.getUsername() + " (" + suggestion.getEmail() + ")");
+                }
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Error loading friend suggestions: " + ex.getMessage());
         }
 
         sendRequestButton.addActionListener(e -> {
             int selectedIndex = suggestionsList.getSelectedIndex();
             if (selectedIndex != -1) {
-                String suggestedUserDetails = listModel.get(selectedIndex); // e.g., "amein (am@gmail.com)"
+                String suggestedUserDetails = listModel.get(selectedIndex);
                 try {
                     String receiverId = extractUserIdFromDisplay(suggestedUserDetails); // Extract the userId
                     friendService.sendFriendRequest(loggedInUserId, receiverId); // Pass sender and receiver IDs
-                    listModel.remove(selectedIndex); // Optionally remove from UI
+                    listModel.remove(selectedIndex); // Remove from the suggestions list
                     JOptionPane.showMessageDialog(this, "Friend request sent successfully.");
                 } catch (Exception ex) {
                     JOptionPane.showMessageDialog(this, ex.getMessage());
                 }
+            } else {
+                JOptionPane.showMessageDialog(this, "Please select a user to send a friend request.");
             }
         });
-
-
         panel.add(scrollPane, BorderLayout.CENTER);
         panel.add(sendRequestButton, BorderLayout.SOUTH);
 
         return panel;
     }
 
-    private String extractUserIdFromDisplay(String displayText) {
-    // Assuming displayText is in the format "username (email)"
-    String email = displayText.substring(displayText.indexOf('(') + 1, displayText.indexOf(')')).trim();
 
-    // Use UserRepo to find the user by email and return their user ID
+    private String extractUserIdFromDisplay(String displayText) {
+    String email = displayText.substring(displayText.indexOf('(') + 1, displayText.indexOf(')')).trim();
     return userRepo.findByEmail(email)
             .map(User::getUserId)
             .orElseThrow(() -> new IllegalArgumentException("User not found for email: " + email));
@@ -209,17 +250,19 @@ public class FriendsWindow extends JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        tabbedPane = new javax.swing.JTabbedPane();
+
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addComponent(tabbedPane, javax.swing.GroupLayout.DEFAULT_SIZE, 400, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addComponent(tabbedPane, javax.swing.GroupLayout.DEFAULT_SIZE, 300, Short.MAX_VALUE)
         );
 
         pack();
@@ -243,5 +286,6 @@ public class FriendsWindow extends JFrame {
     }
 }
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JTabbedPane tabbedPane;
     // End of variables declaration//GEN-END:variables
 }

@@ -1,0 +1,491 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ */
+package frontend;
+
+import backend.newsfeed.NewsFeed;
+import backend.content.Post;
+import backend.content.Story;
+import backend.friend.FriendService;
+import backend.content.PostRepo;
+import backend.user.Profile;
+import backend.user.User;
+import backend.user.UserRepo;
+
+import javax.swing.*;
+import java.awt.*;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+
+public class NewsFeedWindow extends javax.swing.JFrame {
+
+    private String loggedInUserId;
+    private NewsFeed newsFeed;
+
+    private static final DateTimeFormatter TIMESTAMP_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    public NewsFeedWindow(String loggedInUserId) {
+        this.loggedInUserId = loggedInUserId;
+        this.newsFeed = new NewsFeed();
+
+        initComponents();
+        setTitle("NewsFeed");
+        setLocationRelativeTo(null);
+
+        // Populate sections
+        refreshPosts();
+        refreshStories();
+        populateFriendsSection();
+        populateFriendSuggestionsSection();
+
+        // Event handlers
+        profileButton.addActionListener(e -> openProfileWindow());
+        PostButton.addActionListener(e -> handlePost());
+        StoryButton.addActionListener(e -> handleStory());
+        RefreshButton.addActionListener(e -> {
+            refreshPosts();
+            refreshStories();
+            populateFriendsSection();
+            populateFriendSuggestionsSection();
+        });
+
+        pack();
+    }
+
+    private void refreshPosts() {
+        List<Post> postList = newsFeed.fetchPosts(); // Fetch all posts
+        JPanel postPanelContainer = new JPanel();
+        postPanelContainer.setLayout(new BoxLayout(postPanelContainer, BoxLayout.Y_AXIS));
+
+        try {
+            UserRepo userRepo = new UserRepo();
+            User loggedInUser = userRepo.findById(loggedInUserId)
+                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+            List<String> blockedUsers = loggedInUser.getBlockedUsers(); // Get the list of blocked users
+
+            // Filter posts from blocked users
+            postList = postList.stream()
+                    .filter(post -> !blockedUsers.contains(post.getAuthorID()))
+                    .toList();
+
+            for (Post post : postList) {
+                JPanel postPanel = new JPanel();
+                postPanel.setLayout(new BoxLayout(postPanel, BoxLayout.Y_AXIS));
+                postPanel.setBorder(BorderFactory.createLineBorder(Color.GRAY, 1));
+
+                // Fetch username and format timestamp
+                String username = fetchUsername(post.getAuthorID());
+                String formattedTimestamp = post.getTimestamp().format(TIMESTAMP_FORMATTER);
+
+                JLabel postContent = new JLabel("<html><b>" + username + "</b> - " + formattedTimestamp + "<br>" + post.getContent() + "</html>");
+                postPanel.add(postContent);
+
+                if (post.getImagePath() != null && !post.getImagePath().isEmpty()) {
+                    JLabel imageLabel = createImageLabel(post.getImagePath());
+                    postPanel.add(imageLabel);
+                }
+
+                postPanelContainer.add(postPanel);
+            }
+
+            Feed.setViewportView(postPanelContainer);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Failed to load posts: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void refreshStories() {
+        List<Story> activeStories = newsFeed.fetchActiveStories();
+        JPanel storyPanelContainer = new JPanel();
+        storyPanelContainer.setLayout(new BoxLayout(storyPanelContainer, BoxLayout.Y_AXIS));
+
+        try {
+            UserRepo userRepo = new UserRepo();
+            User loggedInUser = userRepo.findById(loggedInUserId)
+                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+            List<String> blockedUsers = loggedInUser.getBlockedUsers(); // Get the list of blocked users
+
+            // Filter stories from blocked users
+            activeStories = activeStories.stream()
+                    .filter(story -> !blockedUsers.contains(story.getAuthorID()))
+                    .toList();
+
+            for (Story story : activeStories) {
+                JPanel storyPanel = new JPanel();
+                storyPanel.setLayout(new BoxLayout(storyPanel, BoxLayout.Y_AXIS));
+                storyPanel.setBorder(BorderFactory.createLineBorder(Color.GRAY, 1));
+
+                // Fetch username and format timestamp
+                String username = fetchUsername(story.getAuthorID());
+                String formattedTimestamp = story.getTimestamp().format(TIMESTAMP_FORMATTER);
+
+                JLabel storyContent = new JLabel("<html><b>" + username + "</b> - " + formattedTimestamp + "<br>" + story.getContent() + "</html>");
+                storyPanel.add(storyContent);
+
+                if (story.getImagePath() != null && !story.getImagePath().isEmpty()) {
+                    JLabel imageLabel = createImageLabel(story.getImagePath());
+                    storyPanel.add(imageLabel);
+                }
+
+                storyPanelContainer.add(storyPanel);
+            }
+
+            Stories.setViewportView(storyPanelContainer);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Failed to load stories: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+
+    private void populateFriendsSection() {
+        try {
+            FriendService friendService = new FriendService(new UserRepo());
+            List<User> friends = friendService.getFriends(loggedInUserId);
+
+            JPanel friendsPanel = new JPanel();
+            friendsPanel.setLayout(new BoxLayout(friendsPanel, BoxLayout.Y_AXIS));
+
+            for (User friend : friends) {
+                JLabel friendLabel = new JLabel(friend.getUsername() + " (" + (friend.getStatus().equalsIgnoreCase("online") ? "online" : "offline") + ")");
+                friendsPanel.add(friendLabel);
+            }
+
+            Friends.setViewportView(friendsPanel);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Failed to load friends: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void populateFriendSuggestionsSection() {
+        try {
+            FriendService friendService = new FriendService(new UserRepo());
+            List<User> suggestions = friendService.suggestFriends(loggedInUserId);
+
+            JPanel suggestionsPanel = new JPanel();
+            suggestionsPanel.setLayout(new BoxLayout(suggestionsPanel, BoxLayout.Y_AXIS));
+
+            for (User suggestion : suggestions) {
+                JLabel suggestionLabel = new JLabel(suggestion.getUsername());
+                suggestionsPanel.add(suggestionLabel);
+            }
+
+            FriendSuggestions.setViewportView(suggestionsPanel);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Failed to load friend suggestions: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private JLabel createImageLabel(String imagePath) {
+        ImageIcon icon = new ImageIcon(imagePath);
+        Image image = icon.getImage().getScaledInstance(300, 300, Image.SCALE_SMOOTH); // Set fixed size
+        icon = new ImageIcon(image);
+
+        return new JLabel(icon);
+    }
+
+    private String fetchUsername(String authorID) {
+        try {
+            UserRepo userRepo = new UserRepo();
+            return userRepo.findById(authorID)
+                           .map(User::getUsername)
+                           .orElse("Unknown User");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "Unknown User";
+        }
+    }
+
+    private void handlePost() {
+        String content = PostTextField.getText();
+        if (content.isEmpty() || content.equals("What's on your mind..?")) {
+            JOptionPane.showMessageDialog(this, "Please enter some text to post.");
+            return;
+        }
+
+        String imagePath = selectImage();
+
+        Post newPost = Post.create("post-" + System.currentTimeMillis(), loggedInUserId, content, imagePath);
+
+        if (newsFeed.savePost(newPost)) {
+            JOptionPane.showMessageDialog(this, "Post created successfully!");
+            refreshPosts();
+        } else {
+            JOptionPane.showMessageDialog(this, "Failed to create post. Please try again.");
+        }
+
+        PostTextField.setText("What's on your mind..?");
+    }
+
+    private void handleStory() {
+        String content = PostTextField.getText();
+        if (content.isEmpty() || content.equals("What's on your mind..?")) {
+            JOptionPane.showMessageDialog(this, "Please enter some text to add as a story.");
+            return;
+        }
+
+        String imagePath = selectImage();
+
+        Story newStory = Story.create("story-" + System.currentTimeMillis(), loggedInUserId, content, imagePath);
+
+        if (newsFeed.saveStory(newStory)) {
+            JOptionPane.showMessageDialog(this, "Story added successfully!");
+            refreshStories();
+        } else {
+            JOptionPane.showMessageDialog(this, "Failed to add story. Please try again.");
+        }
+
+        PostTextField.setText("What's on your mind..?");
+    }
+
+    private String selectImage() {
+        JFileChooser fileChooser = new JFileChooser();
+        fileChooser.setDialogTitle("Select an Image");
+        int result = fileChooser.showOpenDialog(this);
+
+        if (result == JFileChooser.APPROVE_OPTION) {
+            return fileChooser.getSelectedFile().getAbsolutePath();
+        }
+        return null;
+    }
+    
+    private void openProfileWindow() {
+    try {
+        UserRepo userRepo = new UserRepo();
+        FriendService friendService = new FriendService(userRepo);
+        Profile profileManager = new Profile(userRepo, new PostRepo());
+        ProfileWindow profileWindow = new ProfileWindow(profileManager, friendService, loggedInUserId, userRepo);
+        profileWindow.setVisible(true);
+        this.setVisible(false);
+    } catch (Exception ex) {
+        JOptionPane.showMessageDialog(this, "Error opening profile: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+    }
+}
+    
+    
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        Stories = new javax.swing.JScrollPane();
+        Sidebar = new javax.swing.JPanel();
+        Friends = new javax.swing.JScrollPane();
+        FriendSuggestions = new javax.swing.JScrollPane();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
+        profileButton = new javax.swing.JButton();
+        CreateContent = new javax.swing.JPanel();
+        PostButton = new javax.swing.JButton();
+        StoryButton = new javax.swing.JButton();
+        RefreshButton = new javax.swing.JButton();
+        PostTextField = new javax.swing.JTextField();
+        Feed1 = new javax.swing.JScrollPane();
+        Feed = new javax.swing.JScrollPane();
+        jLabel3 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
+        jLabel1.setText("Friends");
+
+        jLabel2.setText("Friend Suggestions");
+
+        profileButton.setText("Profile");
+        profileButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                profileButtonActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout SidebarLayout = new javax.swing.GroupLayout(Sidebar);
+        Sidebar.setLayout(SidebarLayout);
+        SidebarLayout.setHorizontalGroup(
+            SidebarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(Friends, javax.swing.GroupLayout.DEFAULT_SIZE, 166, Short.MAX_VALUE)
+            .addComponent(FriendSuggestions)
+            .addGroup(SidebarLayout.createSequentialGroup()
+                .addGroup(SidebarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 101, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(0, 0, Short.MAX_VALUE))
+            .addComponent(profileButton, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+        SidebarLayout.setVerticalGroup(
+            SidebarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(SidebarLayout.createSequentialGroup()
+                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 21, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(Friends, javax.swing.GroupLayout.PREFERRED_SIZE, 173, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 21, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(FriendSuggestions, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(profileButton))
+        );
+
+        PostButton.setText("Post");
+
+        StoryButton.setText("Add Story");
+        StoryButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                StoryButtonActionPerformed(evt);
+            }
+        });
+
+        RefreshButton.setText("Refresh");
+        RefreshButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                RefreshButtonButtonActionPerformed(evt);
+            }
+        });
+
+        PostTextField.setText("What's on your mind..?");
+        PostTextField.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                PostTextFieldMouseClicked(evt);
+            }
+        });
+        PostTextField.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                PostTextFieldActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout CreateContentLayout = new javax.swing.GroupLayout(CreateContent);
+        CreateContent.setLayout(CreateContentLayout);
+        CreateContentLayout.setHorizontalGroup(
+            CreateContentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(CreateContentLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(PostTextField, javax.swing.GroupLayout.PREFERRED_SIZE, 505, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(CreateContentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(PostButton, javax.swing.GroupLayout.PREFERRED_SIZE, 81, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(StoryButton))
+                .addGap(18, 18, 18)
+                .addComponent(RefreshButton)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+        CreateContentLayout.setVerticalGroup(
+            CreateContentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, CreateContentLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(CreateContentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(PostTextField)
+                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, CreateContentLayout.createSequentialGroup()
+                        .addComponent(PostButton)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 15, Short.MAX_VALUE)
+                        .addComponent(StoryButton))
+                    .addComponent(RefreshButton, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap())
+        );
+
+        Feed1.setViewportView(Feed);
+
+        jLabel3.setText("Posts");
+
+        jLabel4.setText("Stories");
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(12, 12, 12)
+                .addComponent(CreateContent, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(7, Short.MAX_VALUE))
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(Feed1, javax.swing.GroupLayout.PREFERRED_SIZE, 510, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(Stories, javax.swing.GroupLayout.PREFERRED_SIZE, 512, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 81, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 81, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addComponent(Sidebar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGap(12, 12, 12))
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(6, 6, 6)
+                        .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 17, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(Stories, javax.swing.GroupLayout.PREFERRED_SIZE, 324, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(5, 5, 5)
+                        .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 17, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(Feed1, javax.swing.GroupLayout.PREFERRED_SIZE, 356, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(Sidebar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(18, 18, 18)
+                .addComponent(CreateContent, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+
+
+    private void StoryButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_StoryButtonActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_StoryButtonActionPerformed
+
+    private void RefreshButtonButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_RefreshButtonButtonActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_RefreshButtonButtonActionPerformed
+
+    private void PostTextFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_PostTextFieldActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_PostTextFieldActionPerformed
+
+    private void PostTextFieldMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_PostTextFieldMouseClicked
+        if(PostTextField.getText().equals("What's on your mind..?")){
+            PostTextField.setText("");
+        }
+    }//GEN-LAST:event_PostTextFieldMouseClicked
+
+    private void profileButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_profileButtonActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_profileButtonActionPerformed
+
+
+
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new NewsFeedWindow("3bb25b27-9d49-4eaa-9337-6852d1941c29").setVisible(true));
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JPanel CreateContent;
+    private javax.swing.JScrollPane Feed;
+    private javax.swing.JScrollPane Feed1;
+    private javax.swing.JScrollPane FriendSuggestions;
+    private javax.swing.JScrollPane Friends;
+    private javax.swing.JButton PostButton;
+    private javax.swing.JTextField PostTextField;
+    private javax.swing.JButton RefreshButton;
+    private javax.swing.JPanel Sidebar;
+    private javax.swing.JScrollPane Stories;
+    private javax.swing.JButton StoryButton;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JButton profileButton;
+    // End of variables declaration//GEN-END:variables
+}

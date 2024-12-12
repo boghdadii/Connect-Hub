@@ -4,15 +4,13 @@
  */
 package frontend;
 
-import backend.AuthenticationService;
-import backend.AuthenticationServiceImp;
-import backend.ControlUser;
-import backend.UserRepo;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import backend.Validations.AuthenticationService;
+import backend.Validations.AuthenticationServiceImp;
+import backend.user.ControlUser;
+import backend.user.UserRepo;
+
 import java.io.IOException;
 import java.util.HashMap;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.swing.JOptionPane;
 
 /**
@@ -27,31 +25,34 @@ public class LoginWindow extends javax.swing.JFrame {
      */
     public LoginWindow(ControlUser controller) {
         initComponents();
+        setLocationRelativeTo(null);
         this.controller=controller;
         
         setTitle("Login");
         
-        loginBtn.setText("Signup");
         loginBtn.addActionListener(loEvent -> {
-            try {
-                loginButton(loEvent);
-            } catch (IOException ex) {
-                Logger.getLogger(LoginWindow.class.getName()).log(Level.SEVERE, null, ex);
-            }
-        });
+    try {
+        loginButton();
+    } catch (IOException ex) {
+        JOptionPane.showMessageDialog(this, "Error during login: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+    }
+});
     }
     
-    private void loginButton(java.awt.event.ActionEvent evt) throws IOException {
-        String email = emailField.getText();
-        String password = new String(passField.getPassword());
-
-        if (controller.login(email, password)) {
-            JOptionPane.showMessageDialog(this, "Login successful!");
-            dispose(); // Close the login window
-        } else {
-            JOptionPane.showMessageDialog(this, "Invalid email or password.");
-        }
+    private void loginButton() throws IOException {
+    String email = emailField.getText();
+    String password = new String(passField.getPassword());
+    if (controller.login(email, password)) {
+        JOptionPane.showMessageDialog(this, "Login successful!");
+        String loggedInUserId = controller.getLoggedInUserId();
+        java.awt.EventQueue.invokeLater(() -> {
+            new NewsFeedWindow(loggedInUserId).setVisible(true);
+        });
+        dispose();
+    } else {
+        JOptionPane.showMessageDialog(this, "Invalid email or password.");
     }
+}
 
     /**
      * This method is called from within the constructor to initialize the form.

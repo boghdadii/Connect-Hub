@@ -1,16 +1,13 @@
-/*
+package backend.user;/*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package backend;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 /**
- *
- * @author Hello
+ * Factory class for creating User instances
  */
 public class UserFactory {
 
@@ -23,13 +20,15 @@ public class UserFactory {
             password,
             dateOfBirth,
             gender,
-            "offline", // Default status
-            "", // Default profile photo path
-            "", // Default cover photo path
-            "", // Default bio
-            new ArrayList<>(), // Default empty friends list
-            new ArrayList<>(), // Default empty pending friend requests
-            new ArrayList<>()  // Default empty blocked users
+            "offline",
+            "",
+            "",
+            "",
+            new ArrayList<>(),
+            new ArrayList<>(),
+            new ArrayList<>(),
+            new ArrayList<>() 
         );
     }
 }
+
