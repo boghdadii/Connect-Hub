@@ -1,0 +1,45 @@
+package backend.search;
+
+
+import backend.group.Group;
+import backend.user.ControlUser;
+import backend.group.GroupService;
+import backend.user.User;
+
+import java.util.List;
+import java.util.ArrayList;
+
+
+
+public class SearchService {
+
+    private ControlUser ControlUser;
+    private GroupService groupService;
+
+    public SearchService(ControlUser ControlUser, GroupService groupService) {
+        this.ControlUser = ControlUser;
+        this.groupService = groupService;
+    }
+
+    public List<Object> searchUsersAndGroupsByName(String query) {
+        List<Object> results = new ArrayList<>();
+
+        // Search for users
+        for (User user : ControlUser.getUsers()) {
+            if (user.getUsername().contains(query)) {
+                results.add(user);
+            }
+        }
+
+        // Search for groups
+        for (Group group : groupService.getGroups()) {
+            if (group.getName().contains(query)) {
+                results.add(group);
+            }
+        }
+
+        return results;
+    }
+}
+
+
