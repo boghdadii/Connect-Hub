@@ -173,9 +173,4 @@ public class GroupService {
         }
         return userGroups;
     }
-
-    // Get all groups in the system
-    public List<Group> getGroups() {
-        return groupRepo.getAllGroups();
-    }
 }

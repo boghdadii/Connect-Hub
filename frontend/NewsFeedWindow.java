@@ -9,6 +9,9 @@ import backend.content.Post;
 import backend.content.Story;
 import backend.friend.FriendService;
 import backend.content.PostRepo;
+import backend.groups.GroupRepo;
+import backend.notifications.NotificationRepo;
+import backend.notifications.NotificationService;
 import backend.user.Profile;
 import backend.user.User;
 import backend.user.UserRepo;
@@ -142,7 +145,14 @@ public class NewsFeedWindow extends javax.swing.JFrame {
 
     private void populateFriendsSection() {
         try {
-            FriendService friendService = new FriendService(new UserRepo());
+            UserRepo userRepo = new UserRepo();
+            GroupRepo groupRepo = new GroupRepo(); // Add this
+            PostRepo postRepo = new PostRepo(); // Add this
+            NotificationRepo notificationRepo = NotificationRepo.getInstance();
+            NotificationService notificationService = new NotificationService(
+                notificationRepo, userRepo, groupRepo, postRepo
+            );
+            FriendService friendService = new FriendService(userRepo, notificationService);
             List<User> friends = friendService.getFriends(loggedInUserId);
 
             JPanel friendsPanel = new JPanel();
@@ -161,7 +171,14 @@ public class NewsFeedWindow extends javax.swing.JFrame {
 
     private void populateFriendSuggestionsSection() {
         try {
-            FriendService friendService = new FriendService(new UserRepo());
+            UserRepo userRepo = new UserRepo();
+            GroupRepo groupRepo = new GroupRepo(); // Add this
+            PostRepo postRepo = new PostRepo(); // Add this
+            NotificationRepo notificationRepo = NotificationRepo.getInstance();
+            NotificationService notificationService = new NotificationService(
+                notificationRepo, userRepo, groupRepo, postRepo
+            );
+            FriendService friendService = new FriendService(userRepo, notificationService);
             List<User> suggestions = friendService.suggestFriends(loggedInUserId);
 
             JPanel suggestionsPanel = new JPanel();
@@ -254,7 +271,13 @@ public class NewsFeedWindow extends javax.swing.JFrame {
     private void openProfileWindow() {
     try {
         UserRepo userRepo = new UserRepo();
-        FriendService friendService = new FriendService(userRepo);
+        GroupRepo groupRepo = new GroupRepo(); // Add this
+        PostRepo postRepo = new PostRepo(); // Add this
+        NotificationRepo notificationRepo = NotificationRepo.getInstance();
+        NotificationService notificationService = new NotificationService(
+            notificationRepo, userRepo, groupRepo, postRepo
+        );
+        FriendService friendService = new FriendService(userRepo, notificationService);
         Profile profileManager = new Profile(userRepo, new PostRepo());
         ProfileWindow profileWindow = new ProfileWindow(profileManager, friendService, loggedInUserId, userRepo);
         profileWindow.setVisible(true);
@@ -467,7 +490,7 @@ public class NewsFeedWindow extends javax.swing.JFrame {
      * @param args the command line arguments
      */
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new NewsFeedWindow("3bb25b27-9d49-4eaa-9337-6852d1941c29").setVisible(true));
+        SwingUtilities.invokeLater(() -> new NewsFeedWindow("b6309c5b-49a0-4dd9-89ed-b2b79c904783").setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

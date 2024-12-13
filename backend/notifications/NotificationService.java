@@ -1,69 +1,55 @@
 package backend.notifications;
 
-import backend.groups.Group;
+import backend.content.PostRepo;
 import backend.groups.GroupRepo;
-import backend.content.Post;
-import backend.user.User;
 import backend.user.UserRepo;
-import java.util.List;
 
-import java.util.UUID;
+import java.util.List;
 
 public class NotificationService {
     private final NotificationRepo notificationRepo;
     private final UserRepo userRepo;
     private final GroupRepo groupRepo;
+    private final PostRepo postRepo;
 
-    public NotificationService(NotificationRepo notificationRepo, UserRepo userRepo, GroupRepo groupRepo) {
+    public NotificationService(NotificationRepo notificationRepo, UserRepo userRepo, GroupRepo groupRepo, PostRepo postRepo) {
         this.notificationRepo = notificationRepo;
         this.userRepo = userRepo;
         this.groupRepo = groupRepo;
+        this.postRepo = postRepo;
     }
 
-    // Trigger a friend request notification
-    public void notifyFriendRequest(String senderId, String receiverId) {
-        User sender = userRepo.findById(senderId).orElse(null);
-        User receiver = userRepo.findById(receiverId).orElse(null);
-
-        if (sender != null && receiver != null) {
-            String message = sender.getUsername() + " sent you a friend request.";
-            Notification notification = new Notification(UUID.randomUUID().toString(), receiverId, "FriendRequest", message);
-            notificationRepo.addNotification(notification);
-        }
-    }
-
-    // Trigger a group activity notification
-    public void notifyGroupActivity(String groupId, String userId, String activity) {
-        Group group = groupRepo.findById(groupId).orElse(null);
-        User user = userRepo.findById(userId).orElse(null);
-
-        if (group != null && user != null) {
-            String message = "Group " + group.getName() + ": " + activity;
-            Notification notification = new Notification(UUID.randomUUID().toString(), userId, "GroupActivity", message);
-            notificationRepo.addNotification(notification);
-        }
-    }
-
-    // Notify about a new post in a group
-    public void notifyNewPost(String groupId, Post post) {
-        Group group = groupRepo.findById(groupId).orElse(null);
-
-        if (group != null) {
-            for (String memberId : group.getMemberIds()) {
-                String message = "New post in group " + group.getName() + ".";
-                Notification notification = new Notification(UUID.randomUUID().toString(), memberId, "NewPost", message);
-                notificationRepo.addNotification(notification);
-            }
-        }
-    }
-
-    // Fetch notifications for a user
+    // Fetch all notifications for a specific user
     public List<Notification> fetchNotifications(String userId) {
-        return notificationRepo.getNotificationsByUser(userId);
+        List<Notification> notifications = notificationRepo.getNotificationsByUser(userId);
+        System.out.println("Fetched notifications for userId: " + userId + " -> " + notifications);
+        return notifications;
     }
 
-    // Mark all notifications as read for a user
+    // Notify user of a friend request
+    public void notifyFriendRequest(String senderId, String receiverId) {
+        System.out.println("Creating friend request notification from: " + senderId + " to: " + receiverId);
+
+        String message = userRepo.findById(senderId)
+                .map(user -> user.getUsername() + " sent you a friend request.")
+                .orElse("You have a new friend request.");
+
+        Notification notification = new Notification(
+                java.util.UUID.randomUUID().toString(),
+                receiverId,
+                senderId,
+                "FriendRequest",
+                message,
+                false
+        );
+
+        notificationRepo.addNotification(notification);
+        System.out.println("Notification created: " + notification);
+    }
+
+    // Mark notifications as read
     public void markNotificationsAsRead(String userId) {
-        notificationRepo.markAllAsRead(userId);
+        notificationRepo.markNotificationsAsRead(userId);
+        System.out.println("Marked notifications as read for userId: " + userId);
     }
 }

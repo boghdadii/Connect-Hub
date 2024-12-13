@@ -15,6 +15,10 @@ import backend.user.Profile;
 import backend.user.User;
 import backend.user.UserRepo;
 import backend.content.Post;
+import backend.groups.GroupRepo;
+import backend.groups.GroupService;
+import backend.notifications.NotificationRepo;
+import backend.notifications.NotificationService;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -81,34 +85,8 @@ public class ProfileWindow extends javax.swing.JFrame {
             });
         });
         
-        logoutButton.addActionListener(e -> {
-            try {
-                // Retrieve the user and set status to offline
-                Optional<User> optionalUser = userRepo.findById(loggedInUserId); // Pass the string directly
-                if (optionalUser.isPresent()) {
-                    User user = optionalUser.get();
-                    user.setStatus("offline"); // Update user status
-                    userRepo.saveUser(user); // Save updated user
-                } else {
-                    JOptionPane.showMessageDialog(this, "Error: User not found.");
-                    return;
-                }
-
-                // Navigate to WelcomeWindow
-                SwingUtilities.invokeLater(() -> {
-                    try {
-                        ControlUser newController = new ControlUser(new AuthenticationServiceImp(new HashMap<>()), userRepo);
-                        new WelcomeWindow(newController).setVisible(true);
-                        this.dispose(); // Close ProfileWindow
-                    } catch (IOException ex) {
-                        JOptionPane.showMessageDialog(this, "Error initializing Welcome Window: " + ex.getMessage());
-                    }
-                });
-            } catch (IOException ex) {
-                JOptionPane.showMessageDialog(this, "Error logging out: " + ex.getMessage());
-            }
-        });
-        
+        notificationsButton.addActionListener(e -> openNotifications());
+        logoutButton.addActionListener(e -> handleLogout());
         coverPhotoBtn.addActionListener(e -> uploadCoverPhoto());
         profilePhotoBtn.addActionListener(e -> uploadProfilePhoto());
         postsBtn.addActionListener(e -> showUserPosts());
@@ -118,7 +96,46 @@ public class ProfileWindow extends javax.swing.JFrame {
     
     
 
-    // Load and display the profile photo
+    private void openNotifications() {
+        try {
+            NotificationRepo notificationRepo = NotificationRepo.getInstance();
+            NotificationService notificationService = new NotificationService(
+                notificationRepo, new UserRepo(), new GroupRepo(), new PostRepo()
+            );
+            FriendService friendService = new FriendService(new UserRepo(), notificationService);
+            new NotificationsWindow(notificationService, friendService, loggedInUserId.getUserId()).setVisible(true);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Error opening notifications: " + ex.getMessage());
+        }
+    }
+
+    private void handleLogout() {
+        try {
+            Optional<User> optionalUser = userRepo.findById(loggedInUserId.getUserId());
+            if (optionalUser.isPresent()) {
+                User user = optionalUser.get();
+                user.setStatus("offline");
+                userRepo.saveUser(user);
+            }
+            SwingUtilities.invokeLater(() -> {
+                try {
+                    ControlUser controlUser = new ControlUser(new AuthenticationServiceImp(new HashMap<>()), userRepo);
+                    new WelcomeWindow(controlUser).setVisible(true);
+                    this.dispose();
+                } catch (IOException ex) {
+                    JOptionPane.showMessageDialog(this, "Error initializing Welcome Window: " + ex.getMessage());
+                }
+            });
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this, "Error logging out: " + ex.getMessage());
+        }
+    }
+
+    private void updateUserDetails(String username, String email) {
+        userLabel.setText(username);
+        emailLabel.setText(email);
+    }
+
     private void loadProfilePhoto() {
         String profilePhotoPath = loggedInUserId.getProfilePhotoPath();
         if (profilePhotoPath != null && !profilePhotoPath.isEmpty()) {
@@ -134,7 +151,6 @@ public class ProfileWindow extends javax.swing.JFrame {
         }
     }
 
-    // Load and display the cover photo
     private void loadCoverPhoto() {
         String coverPhotoPath = loggedInUserId.getCoverPhotoPath();
         if (coverPhotoPath != null && !coverPhotoPath.isEmpty()) {
@@ -149,7 +165,7 @@ public class ProfileWindow extends javax.swing.JFrame {
             }
         }
     }
-    
+
     private void loadBio() {
         String bio = loggedInUserId.getBio();
         if (bio != null && !bio.isEmpty()) {
@@ -159,13 +175,7 @@ public class ProfileWindow extends javax.swing.JFrame {
         }
     }
 
-    public void updateUserDetails(String username, String email) {
-        userLabel.setText(username); // Update username label
-        emailLabel.setText(email);       // Update email label
-    }
-
-    // Function to upload a profile photo
-    public void uploadProfilePhoto() {
+    private void uploadProfilePhoto() {
         JFileChooser fileChooser = new JFileChooser();
         fileChooser.setDialogTitle("Select Profile Photo");
         int result = fileChooser.showOpenDialog(this);
@@ -175,15 +185,14 @@ public class ProfileWindow extends javax.swing.JFrame {
             String filePath = selectedFile.getAbsolutePath();
 
             try {
-                // Update the profile photo in the backend
                 profileManager.updateProfilePhoto(loggedInUserId.getUserId(), filePath);
                 loggedInUserId.setProfilePhotoPath(filePath);
-                // Scale and display the profile photo on the label
-            ImageIcon profileIcon = new ImageIcon(filePath);
-            Image profileImage = profileIcon.getImage();
-            // Scale the image to fit the profilePhotoLabel
-            Image scaledProfileImage = profileImage.getScaledInstance(profilePhotoLabel.getWidth(), profilePhotoLabel.getHeight(), Image.SCALE_SMOOTH);
-            profilePhotoLabel.setIcon(new ImageIcon(scaledProfileImage));
+
+                ImageIcon profileIcon = new ImageIcon(filePath);
+                Image profileImage = profileIcon.getImage();
+                Image scaledProfileImage = profileImage.getScaledInstance(profilePhotoLabel.getWidth(), profilePhotoLabel.getHeight(), Image.SCALE_SMOOTH);
+                profilePhotoLabel.setIcon(new ImageIcon(scaledProfileImage));
+
                 JOptionPane.showMessageDialog(this, "Profile photo updated successfully!");
             } catch (IOException ex) {
                 JOptionPane.showMessageDialog(this, "Failed to update profile photo: " + ex.getMessage());
@@ -191,8 +200,7 @@ public class ProfileWindow extends javax.swing.JFrame {
         }
     }
 
-    // Function to upload a cover photo
-    public void uploadCoverPhoto() {
+    private void uploadCoverPhoto() {
         JFileChooser fileChooser = new JFileChooser();
         fileChooser.setDialogTitle("Select Cover Photo");
         int result = fileChooser.showOpenDialog(this);
@@ -202,15 +210,14 @@ public class ProfileWindow extends javax.swing.JFrame {
             String filePath = selectedFile.getAbsolutePath();
 
             try {
-                // Update the cover photo in the backend
                 profileManager.updateCoverPhoto(loggedInUserId.getUserId(), filePath);
                 loggedInUserId.setCoverPhotoPath(filePath);
-                // Scale and display the cover photo on the label
-            ImageIcon coverIcon = new ImageIcon(filePath);
-            Image coverImage = coverIcon.getImage();
-            // Scale the image to fit the coverPhotoLabel
-            Image scaledCoverImage = coverImage.getScaledInstance(coverPhotoLabel.getWidth(), coverPhotoLabel.getHeight(), Image.SCALE_SMOOTH);
-            coverPhotoLabel.setIcon(new ImageIcon(scaledCoverImage));
+
+                ImageIcon coverIcon = new ImageIcon(filePath);
+                Image coverImage = coverIcon.getImage();
+                Image scaledCoverImage = coverImage.getScaledInstance(coverPhotoLabel.getWidth(), coverPhotoLabel.getHeight(), Image.SCALE_SMOOTH);
+                coverPhotoLabel.setIcon(new ImageIcon(scaledCoverImage));
+
                 JOptionPane.showMessageDialog(this, "Cover photo updated successfully!");
             } catch (IOException ex) {
                 JOptionPane.showMessageDialog(this, "Failed to update cover photo: " + ex.getMessage());
@@ -218,26 +225,23 @@ public class ProfileWindow extends javax.swing.JFrame {
         }
     }
 
-   private void handleSaveChanges() {
+    private void handleSaveChanges() {
         try {
             String newBio = bioField.getText();
             String newPassword = new String(newPassField.getPassword());
             String confirmPassword = new String(confPassField.getPassword());
-            // Update the bio
+
             profileManager.updateBio(loggedInUserId.getUserId(), newBio);
-            // Validate the password
+
             if (!newPassword.isEmpty()) {
                 if (!newPassword.equals(confirmPassword)) {
                     JOptionPane.showMessageDialog(this, "Passwords do not match!");
                     return;
                 }
-
                 if (newPassword.length() <= 8 || !containsSpecialCharacter(newPassword)) {
                     JOptionPane.showMessageDialog(this, "Password must be more than 8 characters and contain at least one special character!");
                     return;
                 }
-
-                // Update the password
                 profileManager.updatePassword(loggedInUserId.getUserId(), newPassword);
             }
 
@@ -249,64 +253,56 @@ public class ProfileWindow extends javax.swing.JFrame {
         }
     }
 
-private boolean containsSpecialCharacter(String str) {
-    return str.matches(".*[!@#$%^&*(),.?\":{}|<>].*");
-}
-    
+    private boolean containsSpecialCharacter(String str) {
+        return str.matches(".*[!@#$%^&*(),.?\":{}|<>].*");
+    }
+
     private void showFriends() {
         new FriendsWindow(friendService, profileManager, loggedInUserId.getUserId(), userRepo).setVisible(true);
     }
+
     private void showUserPosts() {
         JFrame postsFrame = new JFrame("User Posts");
         postsFrame.setSize(600, 400);
         postsFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         postsFrame.setLocationRelativeTo(this);
 
-        // Main panel to hold all posts
         JPanel postsPanel = new JPanel();
-        postsPanel.setLayout(new BoxLayout(postsPanel, BoxLayout.Y_AXIS)); // Stack posts vertically
+        postsPanel.setLayout(new BoxLayout(postsPanel, BoxLayout.Y_AXIS));
 
         List<Post> posts = profileManager.getUserPosts(loggedInUserId.getUserId());
 
         if (posts.isEmpty()) {
-            postsPanel.add(new JLabel("No posts to display.")); // Message for empty posts
+            postsPanel.add(new JLabel("No posts to display."));
         } else {
             for (Post post : posts) {
-                // Create a panel for each post
                 JPanel postPanel = new JPanel(new BorderLayout());
 
                 JLabel contentLabel = new JLabel("<html>" + post.getContent() + "</html>");
                 contentLabel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
 
-                // Format and display timestamp
-                String formattedTimestamp;
-                if (post.getTimestamp() instanceof LocalDateTime) {
-                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMM yyyy HH:mm");
-                    formattedTimestamp = ((LocalDateTime) post.getTimestamp()).format(formatter);
-                } else {
-                    formattedTimestamp = post.getTimestamp().toString(); // Fallback if not LocalDateTime
-                }
-
-                JLabel timestampLabel = new JLabel("Posted on: " + formattedTimestamp);
+                JLabel timestampLabel = new JLabel("Posted on: " + post.getTimestamp().toString());
                 timestampLabel.setFont(new Font("Arial", Font.ITALIC, 12));
+
+                postPanel.add(contentLabel, BorderLayout.NORTH);
+                postPanel.add(timestampLabel, BorderLayout.SOUTH);
+                postPanel.setBorder(BorderFactory.createLineBorder(Color.GRAY));
 
                 if (post.getImagePath() != null) {
                     ImageIcon imageIcon = new ImageIcon(post.getImagePath());
                     Image image = imageIcon.getImage();
-                    int width = 500; // Max width for the image
+                    int width = 500;
                     int height = (image.getHeight(null) * width) / image.getWidth(null);
-
                     Image scaledImage = image.getScaledInstance(width, height, Image.SCALE_SMOOTH);
                     JLabel imageLabel = new JLabel(new ImageIcon(scaledImage));
 
-                    postPanel.add(imageLabel, BorderLayout.CENTER); // Add scaled image
+                    postPanel.add(imageLabel, BorderLayout.CENTER);
                 }
-                postPanel.add(contentLabel, BorderLayout.NORTH);
-                postPanel.add(timestampLabel, BorderLayout.SOUTH);
-                postPanel.setBorder(BorderFactory.createLineBorder(Color.GRAY));
+
                 postsPanel.add(postPanel);
             }
         }
+
         JScrollPane scrollPane = new JScrollPane(postsPanel);
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
         scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
@@ -343,6 +339,7 @@ private boolean containsSpecialCharacter(String str) {
         coverPhotoBtn = new javax.swing.JButton();
         friendsBtn = new javax.swing.JButton();
         newsFeedButton = new javax.swing.JButton();
+        notificationsButton = new javax.swing.JButton();
         profilePhotoPanel = new javax.swing.JPanel();
         profilePhotoLabel = new javax.swing.JLabel();
         logoutButton = new javax.swing.JButton();
@@ -395,6 +392,13 @@ private boolean containsSpecialCharacter(String str) {
 
         newsFeedButton.setText("News Feed");
 
+        notificationsButton.setText("Notifications");
+        notificationsButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                notificationsButtonActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
@@ -424,7 +428,8 @@ private boolean containsSpecialCharacter(String str) {
                     .addComponent(postsBtn, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addComponent(newsFeedButton, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addContainerGap())))
+                        .addContainerGap())
+                    .addComponent(notificationsButton, javax.swing.GroupLayout.DEFAULT_SIZE, 130, Short.MAX_VALUE)))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -449,7 +454,10 @@ private boolean containsSpecialCharacter(String str) {
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(bioLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(bioField, javax.swing.GroupLayout.PREFERRED_SIZE, 52, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addComponent(friendsBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(friendsBtn, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(29, 29, 29)
+                        .addComponent(notificationsButton, javax.swing.GroupLayout.PREFERRED_SIZE, 31, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(35, 35, 35)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(newPassLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -526,6 +534,10 @@ private boolean containsSpecialCharacter(String str) {
         // TODO add your handling code here:
     }//GEN-LAST:event_friendsBtnActionPerformed
 
+    private void notificationsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_notificationsButtonActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_notificationsButtonActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -533,9 +545,13 @@ private boolean containsSpecialCharacter(String str) {
     try {
         // Initialize repositories and services
         UserRepo userRepo = new UserRepo();
-        PostRepo postRepo = new PostRepo();
-        FriendService friendService = new FriendService(userRepo);
-
+        GroupRepo groupRepo = new GroupRepo(); // Add this
+        PostRepo postRepo = new PostRepo(); // Add this
+        NotificationRepo notificationRepo = NotificationRepo.getInstance();
+        NotificationService notificationService = new NotificationService(
+            notificationRepo, userRepo, groupRepo, postRepo
+        );
+        FriendService friendService = new FriendService(userRepo, notificationService);
         // Create the profile manager
         Profile profileManager = new Profile(userRepo, postRepo);
 
@@ -555,7 +571,7 @@ private boolean containsSpecialCharacter(String str) {
 
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(() -> {
-            new ProfileWindow(profileManager, friendService, "b6309c5b-49a0-4dd9-89ed-b2b79c904783", userRepo).setVisible(true);
+            new ProfileWindow(profileManager, friendService, "5113c09d-a4a7-4c58-adde-d4486ce4cc2a", userRepo).setVisible(true);
         });
     } catch (IOException ex) {
         System.err.println("Error initializing application: " + ex.getMessage());
@@ -580,6 +596,7 @@ private boolean containsSpecialCharacter(String str) {
     private javax.swing.JPasswordField newPassField;
     private javax.swing.JLabel newPassLabel;
     private javax.swing.JButton newsFeedButton;
+    private javax.swing.JButton notificationsButton;
     private javax.swing.JButton postsBtn;
     private javax.swing.JButton profilePhotoBtn;
     private javax.swing.JLabel profilePhotoLabel;

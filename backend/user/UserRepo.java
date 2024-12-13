@@ -22,10 +22,15 @@ import java.util.stream.Collectors;
         private final ObjectMapper mapper = new ObjectMapper();
         private List<User> users;
 
-        public UserRepo() throws IOException {
-            loadUsers();
+        public UserRepo() {
+            try {
+                loadUsers();
+            } catch (IOException e) {
+                e.printStackTrace(); // Log the error
+                users = new ArrayList<>(); // Fallback to an empty user list
+            }
         }
-
+        
         public void loadUsers() throws IOException {
             File file = new File(USERS_FILE);
             if (file.exists()) {
@@ -150,4 +155,70 @@ import java.util.stream.Collectors;
             }
             return new ArrayList<>(); // empty arraylist not null to avoid null pointer exception
         }
+        
+        public void addPendingFriendRequest(String receiverId, String senderId) throws IOException {
+            User receiver = findById(receiverId).orElseThrow(() -> new IllegalArgumentException("Receiver not found: " + receiverId));
+            if (!receiver.getPendingFriendRequests().contains(senderId)) {
+                receiver.getPendingFriendRequests().add(senderId);
+                saveUser(receiver);
+            } else {
+                System.out.println("Pending friend request already exists from: " + senderId);
+            }
+        }
+
+        // Remove a pending friend request from a user
+        public void removePendingFriendRequest(String receiverId, String senderId) throws IOException {
+            User receiver = findById(receiverId).orElseThrow(() -> new IllegalArgumentException("Receiver not found: " + receiverId));
+            if (receiver.getPendingFriendRequests().remove(senderId)) {
+                saveUser(receiver);
+            } else {
+                throw new IllegalArgumentException("Pending friend request not found from sender: " + senderId);
+            }
+        }
+
+        // Add a sent friend request to a user
+        public void addSentFriendRequest(String senderId, String receiverId) throws IOException {
+            User sender = findById(senderId).orElseThrow(() -> new IllegalArgumentException("Sender not found: " + senderId));
+            if (!sender.getSentFriendRequests().contains(receiverId)) {
+                sender.getSentFriendRequests().add(receiverId);
+                saveUser(sender);
+            } else {
+                System.out.println("Friend request already sent to: " + receiverId);
+            }
+        }
+
+        // Remove a sent friend request from a user
+        public void removeSentFriendRequest(String senderId, String receiverId) throws IOException {
+            User sender = findById(senderId).orElseThrow(() -> new IllegalArgumentException("Sender not found: " + senderId));
+            if (sender.getSentFriendRequests().remove(receiverId)) {
+                saveUser(sender);
+            } else {
+                throw new IllegalArgumentException("Sent friend request not found to: " + receiverId);
+            }
+        }
+
+        // Retrieve all pending friend requests for a user
+        public List<User> getPendingFriendRequests(String userId) {
+            User user = findById(userId).orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
+            return user.getPendingFriendRequests().stream()
+                    .map(requesterId -> findById(requesterId).orElse(null))
+                    .filter(requester -> requester != null)
+                    .collect(Collectors.toList());
+        }
+
+        // Retrieve all sent friend requests for a user
+        public List<User> getSentFriendRequests(String userId) {
+            User user = findById(userId).orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
+            return user.getSentFriendRequests().stream()
+                    .map(receiverId -> findById(receiverId).orElse(null))
+                    .filter(receiver -> receiver != null)
+                    .collect(Collectors.toList());
+        }
+
+        // Check if a user is a friend of another user
+        public boolean isFriend(String userId, String friendId) {
+            User user = findById(userId).orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
+            return user.getFriends().contains(friendId);
+        }
+        
     }

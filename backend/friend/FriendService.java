@@ -4,6 +4,10 @@
  */
 package backend.friend;
 
+import backend.content.PostRepo;
+import backend.groups.GroupRepo;
+import backend.notifications.NotificationRepo;
+import backend.notifications.NotificationService;
 import backend.user.User;
 import backend.user.UserRepo;
 
@@ -14,9 +18,11 @@ import java.util.stream.Collectors;
 public class FriendService {
 
     private final UserRepo userRepo;
+    private final NotificationService notificationService;
 
-    public FriendService(UserRepo userRepo) {
+    public FriendService(UserRepo userRepo, NotificationService notificationService) {
         this.userRepo = userRepo;
+        this.notificationService = notificationService;
     }
 
     public void sendFriendRequest(String senderId, String receiverId) throws IOException {
@@ -28,32 +34,47 @@ public class FriendService {
 
         userRepo.saveUser(sender);
         userRepo.saveUser(receiver);
+
+        // Create a friend request notification
+        notificationService.notifyFriendRequest(senderId, receiverId);
+
+        System.out.println("Friend request sent from: " + senderId + " to: " + receiverId);
     }
 
     public void acceptFriendRequest(String receiverId, String senderId) throws IOException {
         User receiver = userRepo.findById(receiverId).orElseThrow(() -> new IllegalArgumentException("Receiver not found"));
         User sender = userRepo.findById(senderId).orElseThrow(() -> new IllegalArgumentException("Sender not found"));
 
-        if (!receiver.getPendingFriendRequests().remove(senderId)) {
-            throw new IllegalArgumentException("No pending friend request from this user.");
-        }
+        // Add each other as friends
+        userRepo.addFriend(receiverId, senderId);
+        userRepo.addFriend(senderId, receiverId);
 
-        sender.getFriends().add(receiverId);
-        receiver.getFriends().add(senderId);
+        // Remove the friend request
+        userRepo.removePendingFriendRequest(receiverId, senderId);
+        userRepo.removeSentFriendRequest(senderId, receiverId);
 
+        // Save changes
         userRepo.saveUser(receiver);
         userRepo.saveUser(sender);
+
+        System.out.println("Friend request accepted between: " + receiverId + " and " + senderId);
     }
 
     public void declineFriendRequest(String receiverId, String senderId) throws IOException {
         User receiver = userRepo.findById(receiverId).orElseThrow(() -> new IllegalArgumentException("Receiver not found"));
+        User sender = userRepo.findById(senderId).orElseThrow(() -> new IllegalArgumentException("Sender not found"));
 
-        if (!receiver.getPendingFriendRequests().remove(senderId)) {
-            throw new IllegalArgumentException("No pending friend request from this user.");
-        }
+        // Remove the friend request
+        userRepo.removePendingFriendRequest(receiverId, senderId);
+        userRepo.removeSentFriendRequest(senderId, receiverId);
 
+        // Save changes
         userRepo.saveUser(receiver);
-    }
+        userRepo.saveUser(sender);
+
+        System.out.println("Friend request declined between: " + receiverId + " and " + senderId);
+}
+
 
     public List<User> suggestFriends(String userId) {
        User user = userRepo.findById(userId).orElseThrow(() -> new IllegalArgumentException("User not found"));
