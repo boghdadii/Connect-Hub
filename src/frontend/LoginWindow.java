@@ -6,6 +6,8 @@ package frontend;
 
 import backend.Validations.AuthenticationService;
 import backend.Validations.AuthenticationServiceImp;
+import backend.group.GroupRepo;
+import backend.group.GroupService;
 import backend.user.ControlUser;
 import backend.user.UserRepo;
 
@@ -19,6 +21,7 @@ import javax.swing.JOptionPane;
  */
 public class LoginWindow extends javax.swing.JFrame {
     private ControlUser controller;
+    private GroupService groupService;
 
     /**
      * Creates new form LoginWindow
@@ -27,6 +30,7 @@ public class LoginWindow extends javax.swing.JFrame {
         initComponents();
         setLocationRelativeTo(null);
         this.controller=controller;
+        this.groupService=new GroupService(new GroupRepo());
         
         setTitle("Login");
         
@@ -46,7 +50,7 @@ public class LoginWindow extends javax.swing.JFrame {
         JOptionPane.showMessageDialog(this, "Login successful!");
         String loggedInUserId = controller.getLoggedInUserId();
         java.awt.EventQueue.invokeLater(() -> {
-            new NewsFeedWindow(loggedInUserId).setVisible(true);
+            new NewsFeedWindow(controller,groupService,loggedInUserId).setVisible(true);
         });
         dispose();
     } else {

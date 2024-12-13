@@ -10,6 +10,8 @@ import backend.content.PostRepo;
 import backend.friend.FriendService;
 
 
+import backend.group.GroupRepo;
+import backend.group.GroupService;
 import backend.user.ControlUser;
 import backend.user.Profile;
 import backend.user.User;
@@ -76,8 +78,14 @@ public class ProfileWindow extends javax.swing.JFrame {
 
         newsFeedButton.addActionListener(e -> {
             SwingUtilities.invokeLater(() -> {
-                new NewsFeedWindow(loggedInUserId).setVisible(true);
-                this.dispose(); 
+                try {
+                    ControlUser controlUser=new ControlUser(new AuthenticationServiceImp(new HashMap<>()),userRepo);
+                    GroupService groupService=new GroupService(new GroupRepo());
+                    new NewsFeedWindow(controlUser,groupService,loggedInUserId).setVisible(true);
+                    this.dispose();
+                } catch (IOException ex) {
+                    throw new RuntimeException(ex);
+                }
             });
         });
         
@@ -555,7 +563,7 @@ private boolean containsSpecialCharacter(String str) {
 
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(() -> {
-            new ProfileWindow(profileManager, friendService, "b6309c5b-49a0-4dd9-89ed-b2b79c904783", userRepo).setVisible(true);
+//            new ProfileWindow(profileManager, friendService,"", userRepo).setVisible(true);
         });
     } catch (IOException ex) {
         System.err.println("Error initializing application: " + ex.getMessage());

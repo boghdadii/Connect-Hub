@@ -116,6 +116,10 @@ public class ControlUser {
         return users.stream().filter(user -> user.getEmail().equals(email)).findFirst().orElse(null);
     }
 
+    public User getUserByID(String ID) {
+        return users.stream().filter(user -> user.getUserId().equals(ID)).findFirst().orElse(null);
+    }
+
     public String getLoggedInUserId() {
         if (loggedInUserId == null) {
             throw new IllegalStateException("No user is currently logged in.");

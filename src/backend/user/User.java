@@ -198,6 +198,14 @@ public class User {
         }
     }
 
+    public User findUserByID(String userID) {
+        if (this.userId.equals(userID)) {
+            return this; // Return the current user object if IDs match
+        } else {
+            return null; // Return null if user ID doesn't match
+        }
+    }
+
     @Override
     public String toString() {
         return "User{" +

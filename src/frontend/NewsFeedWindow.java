@@ -4,34 +4,62 @@
  */
 package frontend;
 
+import backend.Validations.AuthenticationService;
+import backend.Validations.AuthenticationServiceImp;
+import backend.group.Group;
+import backend.group.GroupRepo;
+import backend.group.GroupService;
 import backend.newsfeed.NewsFeed;
 import backend.content.Post;
 import backend.content.Story;
 import backend.friend.FriendService;
 import backend.content.PostRepo;
+import backend.search.SearchService;
+import backend.user.ControlUser;
 import backend.user.Profile;
 import backend.user.User;
 import backend.user.UserRepo;
 
 import javax.swing.*;
 import java.awt.*;
+import java.io.IOException;
 import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
 
 public class NewsFeedWindow extends javax.swing.JFrame {
-
-    private String loggedInUserId;
+    private DefaultListModel model;
+    private final ControlUser controller;
+    private  GroupService groupService;
+    private SearchService searchService;
+    private final String loggedInUserId;
     private NewsFeed newsFeed;
+
 
     private static final DateTimeFormatter TIMESTAMP_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    public NewsFeedWindow(String loggedInUserId) {
+    public NewsFeedWindow(ControlUser controller,GroupService groupService,String loggedInUserId) {
+        model=new DefaultListModel();
+        this.controller = controller;
+        this.groupService=groupService;
         this.loggedInUserId = loggedInUserId;
         this.newsFeed = new NewsFeed();
+        this.searchService=new SearchService(controller,groupService);
 
         initComponents();
         setTitle("NewsFeed");
         setLocationRelativeTo(null);
+        menu.add(SearchList);
+        list.setModel(model);
+        list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        list.addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                String selectedItem = (String)list.getSelectedValue();
+                if (selectedItem != null) {
+                    SearchField.setText(selectedItem);
+                }
+            }
+        });
 
         // Populate sections
         refreshPosts();
@@ -49,9 +77,35 @@ public class NewsFeedWindow extends javax.swing.JFrame {
             populateFriendsSection();
             populateFriendSuggestionsSection();
         });
-
+        ActionsButton.addActionListener(e -> {
+            try {
+                Actions();
+            } catch (IOException ex) {
+                throw new RuntimeException(ex);
+            }
+        });
         pack();
     }
+
+    private void Actions() throws IOException {
+        String searchkey=SearchField.getText();
+        if(!searchkey.isEmpty()){
+            List<Object> results=searchService.searchUsersAndGroupsByName(searchkey);
+            for(Object object:results){
+                if(object instanceof User){
+                {
+                    SearchForUser searchForUser=new SearchForUser(loggedInUserId,((User) object).getUserId());
+                    searchForUser.setVisible(true);
+                }
+                }else if(object instanceof Group){
+//                SearchForGroups searchForGroups=new SearchForGroups(((Group) object).getGroupId());
+//                searchForGroups.setVisible(true);
+
+                }
+            }
+        }
+    }
+
 
     private void refreshPosts() {
         List<Post> postList = newsFeed.fetchPosts(); // Fetch all posts
@@ -274,6 +328,10 @@ public class NewsFeedWindow extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        SearchList = new javax.swing.JPanel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        list = new javax.swing.JList<>();
+        menu = new javax.swing.JPopupMenu();
         Stories = new javax.swing.JScrollPane();
         Sidebar = new javax.swing.JPanel();
         Friends = new javax.swing.JScrollPane();
@@ -290,6 +348,29 @@ public class NewsFeedWindow extends javax.swing.JFrame {
         Feed = new javax.swing.JScrollPane();
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
+        jLabel5 = new javax.swing.JLabel();
+        jLabel6 = new javax.swing.JLabel();
+        Groups = new javax.swing.JPanel();
+        GroupSuggestions = new javax.swing.JPanel();
+        SearchBar = new javax.swing.JPanel();
+        SearchField = new javax.swing.JTextField();
+        ActionsButton = new javax.swing.JButton();
+
+        list.setFont(new java.awt.Font("sansserif", 0, 14)); // NOI18N
+        jScrollPane1.setViewportView(list);
+
+        javax.swing.GroupLayout SearchListLayout = new javax.swing.GroupLayout(SearchList);
+        SearchList.setLayout(SearchListLayout);
+        SearchListLayout.setHorizontalGroup(
+            SearchListLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 361, Short.MAX_VALUE)
+        );
+        SearchListLayout.setVerticalGroup(
+            SearchListLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 265, Short.MAX_VALUE)
+        );
+
+        menu.setFocusable(false);
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -308,26 +389,28 @@ public class NewsFeedWindow extends javax.swing.JFrame {
         Sidebar.setLayout(SidebarLayout);
         SidebarLayout.setHorizontalGroup(
             SidebarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(Friends, javax.swing.GroupLayout.DEFAULT_SIZE, 166, Short.MAX_VALUE)
-            .addComponent(FriendSuggestions)
+            .addComponent(profileButton, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(SidebarLayout.createSequentialGroup()
                 .addGroup(SidebarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 101, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(0, 0, Short.MAX_VALUE))
-            .addComponent(profileButton, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, SidebarLayout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(FriendSuggestions, javax.swing.GroupLayout.PREFERRED_SIZE, 176, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addComponent(Friends, javax.swing.GroupLayout.Alignment.TRAILING)
         );
         SidebarLayout.setVerticalGroup(
             SidebarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(SidebarLayout.createSequentialGroup()
                 .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 21, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(Friends, javax.swing.GroupLayout.PREFERRED_SIZE, 173, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
+                .addComponent(Friends)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 21, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(FriendSuggestions, javax.swing.GroupLayout.PREFERRED_SIZE, 171, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(FriendSuggestions, javax.swing.GroupLayout.PREFERRED_SIZE, 311, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
                 .addComponent(profileButton))
         );
 
@@ -372,7 +455,7 @@ public class NewsFeedWindow extends javax.swing.JFrame {
                     .addComponent(StoryButton))
                 .addGap(18, 18, 18)
                 .addComponent(RefreshButton)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(150, Short.MAX_VALUE))
         );
         CreateContentLayout.setVerticalGroup(
             CreateContentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -394,24 +477,98 @@ public class NewsFeedWindow extends javax.swing.JFrame {
 
         jLabel4.setText("Stories");
 
+        jLabel5.setText("Groups");
+
+        jLabel6.setText("Group Suggestions");
+
+        javax.swing.GroupLayout GroupsLayout = new javax.swing.GroupLayout(Groups);
+        Groups.setLayout(GroupsLayout);
+        GroupsLayout.setHorizontalGroup(
+            GroupsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 202, Short.MAX_VALUE)
+        );
+        GroupsLayout.setVerticalGroup(
+            GroupsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 325, Short.MAX_VALUE)
+        );
+
+        javax.swing.GroupLayout GroupSuggestionsLayout = new javax.swing.GroupLayout(GroupSuggestions);
+        GroupSuggestions.setLayout(GroupSuggestionsLayout);
+        GroupSuggestionsLayout.setHorizontalGroup(
+            GroupSuggestionsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 190, Short.MAX_VALUE)
+        );
+        GroupSuggestionsLayout.setVerticalGroup(
+            GroupSuggestionsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 355, Short.MAX_VALUE)
+        );
+
+        SearchField.setFont(new java.awt.Font("sansserif", 0, 14)); // NOI18N
+        SearchField.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                SearchFieldActionPerformed(evt);
+            }
+        });
+        SearchField.addKeyListener(new java.awt.event.KeyAdapter() {
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                SearchFieldKeyReleased(evt);
+            }
+        });
+
+        ActionsButton.setText("Actions");
+        ActionsButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                ActionsButtonActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout SearchBarLayout = new javax.swing.GroupLayout(SearchBar);
+        SearchBar.setLayout(SearchBarLayout);
+        SearchBarLayout.setHorizontalGroup(
+            SearchBarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, SearchBarLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(SearchField, javax.swing.GroupLayout.DEFAULT_SIZE, 356, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(ActionsButton)
+                .addGap(24, 24, 24))
+        );
+        SearchBarLayout.setVerticalGroup(
+            SearchBarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(SearchBarLayout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(SearchBarLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(SearchField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(ActionsButton))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        );
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(12, 12, 12)
-                .addComponent(CreateContent, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(7, Short.MAX_VALUE))
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(Feed1, javax.swing.GroupLayout.PREFERRED_SIZE, 510, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(Stories, javax.swing.GroupLayout.PREFERRED_SIZE, 512, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 81, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 81, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addComponent(Sidebar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGap(12, 12, 12))
+                    .addComponent(CreateContent, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel6)
+                            .addGroup(layout.createSequentialGroup()
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(GroupSuggestions, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(Groups, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jLabel5))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 12, Short.MAX_VALUE)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(Stories)
+                                    .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 81, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 81, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(SearchBar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(Feed1))
+                                .addGap(18, 18, 18)
+                                .addComponent(Sidebar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(10, 10, 10))))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -419,16 +576,29 @@ public class NewsFeedWindow extends javax.swing.JFrame {
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(6, 6, 6)
-                        .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 17, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(Stories, javax.swing.GroupLayout.PREFERRED_SIZE, 324, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(Sidebar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addGap(18, 18, 18))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(jLabel5)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(Groups, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(SearchBar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(18, 18, 18)
+                                .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 17, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(Stories)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 17, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel6))
                         .addGap(5, 5, 5)
-                        .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 17, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(Feed1, javax.swing.GroupLayout.PREFERRED_SIZE, 356, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(Sidebar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(Feed1, javax.swing.GroupLayout.PREFERRED_SIZE, 356, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(GroupSuggestions, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(12, 12, 12)))
                 .addComponent(CreateContent, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
         );
@@ -460,25 +630,55 @@ public class NewsFeedWindow extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_profileButtonActionPerformed
 
+    private void SearchFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_SearchFieldActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_SearchFieldActionPerformed
+
+    private void SearchFieldKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_SearchFieldKeyReleased
+        String search=SearchField.getText().trim();
+        if(!search.equals("")){
+            model.removeAllElements();
+            for (Object object:searchService.searchUsersAndGroupsByName(search)){
+                if(object instanceof User) model.addElement(((User) object).getUsername());
+                else if (object instanceof Group)model.addElement(((Group) object).getName());
+            }
+        }
+        menu.show(SearchField,0,SearchField.getHeight());
+    }//GEN-LAST:event_SearchFieldKeyReleased
+
+    private void ActionsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ActionsButtonActionPerformed
+    }//GEN-LAST:event_ActionsButtonActionPerformed
+
 
 
 
     /**
      * @param args the command line arguments
      */
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new NewsFeedWindow("3bb25b27-9d49-4eaa-9337-6852d1941c29").setVisible(true));
+    public static void main(String[] args) throws IOException {
+        AuthenticationService authenticationService = new AuthenticationServiceImp(new HashMap<>());
+        UserRepo userRepo = new UserRepo();
+        GroupRepo groupRepo = new GroupRepo();
+        ControlUser controller = new ControlUser(authenticationService, userRepo);
+        GroupService groupService = new GroupService(groupRepo);
+        SwingUtilities.invokeLater(() -> new NewsFeedWindow(controller,groupService, controller.getLoggedInUserId()).setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton ActionsButton;
     private javax.swing.JPanel CreateContent;
     private javax.swing.JScrollPane Feed;
     private javax.swing.JScrollPane Feed1;
     private javax.swing.JScrollPane FriendSuggestions;
     private javax.swing.JScrollPane Friends;
+    private javax.swing.JPanel GroupSuggestions;
+    private javax.swing.JPanel Groups;
     private javax.swing.JButton PostButton;
     private javax.swing.JTextField PostTextField;
     private javax.swing.JButton RefreshButton;
+    private javax.swing.JPanel SearchBar;
+    private javax.swing.JTextField SearchField;
+    private javax.swing.JPanel SearchList;
     private javax.swing.JPanel Sidebar;
     private javax.swing.JScrollPane Stories;
     private javax.swing.JButton StoryButton;
@@ -486,6 +686,11 @@ public class NewsFeedWindow extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JLabel jLabel6;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JList<String> list;
+    private javax.swing.JPopupMenu menu;
     private javax.swing.JButton profileButton;
     // End of variables declaration//GEN-END:variables
 }
