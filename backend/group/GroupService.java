@@ -1,91 +1,181 @@
-package backend.group;
-import backend.content.Post;
-import backend.user.User;
+package backend.groups;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.Optional;
 
 public class GroupService {
-    private Map<String,Group> groupRepo;
+    private final GroupRepo groupRepo;
 
-    public GroupService() {
+    public GroupService(GroupRepo groupRepo) {
         this.groupRepo = groupRepo;
     }
 
-    public Group createGroup(String name, String description, String photoUrl, User primaryAdmin) {
-        String id = UUID.randomUUID().toString();
-        Group newGroup = new Group(id, name, description, photoUrl, primaryAdmin);
-        groupRepo.put(id, newGroup);
-        return newGroup;
+    // Create a new group
+    public Group createGroup(String groupId, String name, String description, String groupPhotoPath, String creatorId) {
+        Group group = new Group(groupId, name, description, groupPhotoPath, creatorId);
+        groupRepo.addGroup(group);
+        return group;
     }
-    
-    // Delete a group
-    public boolean deleteGroup(String groupId, User requester) {
-        Group group = groupRepo.get(groupId);
-        if (group != null && group.getPrimaryAdmin().equals(requester)) {
-            groupRepo.remove(groupId);
-            return true;
-        }
-        return false;
-    }
-    
-    public boolean addMember(String groupId, User member) {
-        Group group = groupRepo.get(groupId);
-        if (group != null) {
-            group.addMember(member);
-            return true;
+
+    // Delete a group (only by Primary Admin)
+    public boolean deleteGroup(String groupId, String userId) {
+        Optional<Group> groupOpt = groupRepo.findById(groupId);
+        if (groupOpt.isPresent()) {
+            Group group = groupOpt.get();
+            if (group.getPrimaryAdminId().equals(userId)) { // Only primary admin can delete
+                groupRepo.deleteGroup(groupId);
+                return true;
+            }
         }
         return false;
     }
 
-    // Remove a member from a group
-    public boolean removeMember(String groupId, User member, User requester) {
-        Group group = groupRepo.get(groupId);
-        if (group != null && (group.getAdmins().contains(requester) || group.getPrimaryAdmin().equals(requester))) {
-            group.removeMember(member);
+    // Send a join request
+    public boolean sendJoinRequest(String groupId, String userId) {
+        Optional<Group> groupOpt = groupRepo.findById(groupId);
+        if (groupOpt.isPresent()) {
+            Group group = groupOpt.get();
+            if (!group.getMemberIds().contains(userId) && !group.getJoinRequests().contains(userId)) {
+                group.addJoinRequest(userId);
+                groupRepo.saveGroups();
+                return true; // Request sent
+            }
+        }
+        return false;
+    }
+
+    // Approve a join request
+    public boolean approveMembership(String groupId, String memberId, String adminId) {
+        Optional<Group> groupOpt = groupRepo.findById(groupId);
+        if (groupOpt.isPresent()) {
+            Group group = groupOpt.get();
+            if ((group.getAdminIds().contains(adminId) || group.getPrimaryAdminId().equals(adminId)) &&
+                group.getJoinRequests().contains(memberId)) {
+                group.addMember(memberId);
+                group.removeJoinRequest(memberId); // Remove the request after approval
+                groupRepo.saveGroups();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Decline a join request
+    public boolean declineMembership(String groupId, String memberId, String adminId) {
+        Optional<Group> groupOpt = groupRepo.findById(groupId);
+        if (groupOpt.isPresent()) {
+            Group group = groupOpt.get();
+            if ((group.getAdminIds().contains(adminId) || group.getPrimaryAdminId().equals(adminId)) &&
+                group.getJoinRequests().contains(memberId)) {
+                group.removeJoinRequest(memberId); // Remove the request after declining
+                groupRepo.saveGroups();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Remove a member (Admins and Primary Admin)
+    public boolean removeMember(String groupId, String memberId, String adminId) {
+        Optional<Group> groupOpt = groupRepo.findById(groupId);
+        if (groupOpt.isPresent()) {
+            Group group = groupOpt.get();
+            if ((group.getAdminIds().contains(adminId) || group.getPrimaryAdminId().equals(adminId)) &&
+                !group.getPrimaryAdminId().equals(memberId)) { // Cannot remove primary admin
+                group.removeMember(memberId);
+                groupRepo.saveGroups();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Promote a user to admin (Primary Admin only)
+    public boolean promoteToAdmin(String groupId, String userId, String primaryAdminId) {
+        Optional<Group> groupOpt = groupRepo.findById(groupId);
+        if (groupOpt.isPresent()) {
+            Group group = groupOpt.get();
+            if (group.getPrimaryAdminId().equals(primaryAdminId) && !group.getAdminIds().contains(userId)) {
+                group.addAdmin(userId);
+                groupRepo.saveGroups();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Demote an admin to a normal user (Primary Admin only)
+    public boolean demoteFromAdmin(String groupId, String userId, String primaryAdminId) {
+        Optional<Group> groupOpt = groupRepo.findById(groupId);
+        if (groupOpt.isPresent()) {
+            Group group = groupOpt.get();
+            if (group.getPrimaryAdminId().equals(primaryAdminId) && group.getAdminIds().contains(userId)) {
+                group.removeAdmin(userId);
+                groupRepo.saveGroups();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Post content in the group (all members)
+    public boolean postContent(String groupId, String userId, String postId) {
+        Optional<Group> groupOpt = groupRepo.findById(groupId);
+        if (groupOpt.isPresent()) {
+            Group group = groupOpt.get();
+            if (group.getMemberIds().contains(userId)) { // Ensure user is a member
+                group.addPost(postId);
+                groupRepo.saveGroups();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Leave the group (Normal Users and Normal Admins)
+    public boolean leaveGroup(String groupId, String userId) {
+        Optional<Group> groupOpt = groupRepo.findById(groupId);
+        if (groupOpt.isPresent()) {
+            Group group = groupOpt.get();
+            if (group.getPrimaryAdminId().equals(userId)) {
+                // Primary admin cannot leave the group
+                return false;
+            }
+            group.removeMember(userId);
+            if (group.getAdminIds().contains(userId)) {
+                group.removeAdmin(userId); // Remove from admin list if the user is an admin
+            }
+            groupRepo.saveGroups();
             return true;
         }
         return false;
     }
 
-    // Promote a member to admin
-    public boolean promoteToAdmin(String groupId, User member, User requester) {
-        Group group = groupRepo.get(groupId);
-        if (group != null && group.getPrimaryAdmin().equals(requester)) {
-            group.addAdmin(member);
-            return true;
+    // Suggest groups (all groups the user is not a member of and no pending requests)
+    public List<Group> suggestGroups(String userId) {
+        List<Group> suggestedGroups = new ArrayList<>();
+        for (Group group : groupRepo.getAllGroups()) {
+            if (!group.getMemberIds().contains(userId) && !group.getJoinRequests().contains(userId)) {
+                suggestedGroups.add(group);
+            }
         }
-        return false;
+        return suggestedGroups;
     }
 
-    // Demote an admin
-    public boolean demoteAdmin(String groupId, User admin, User requester) {
-        Group group = groupRepo.get(groupId);
-        if (group != null && group.getPrimaryAdmin().equals(requester)) {
-            group.removeAdmin(admin);
-            return true;
+    // Get all groups a user has joined
+    public List<Group> getGroupsByUser(String userId) {
+        List<Group> userGroups = new ArrayList<>();
+        for (Group group : groupRepo.getAllGroups()) {
+            if (group.getMemberIds().contains(userId)) {
+                userGroups.add(group);
+            }
         }
-        return false;
+        return userGroups;
     }
 
-    public void joinGroup(User user, Group group) {
-        group.addMember(user);
-    }
-
-    public void leaveGroup(User user, Group group) {
-        group.removeMember(user);
-    }
-
-    public void addPost(Group group, Post post) {
-        group.addPost(post);
-    }
-
-    public void editPost(Group group, String postId, String newContent, User editor) {
-        group.editPost(postId, newContent, editor);
-    }
-
-    public void deletePost(Group group, String postId, User deleter) {
-        group.deletePost(postId, deleter);
+    // Get all groups in the system
+    public List<Group> getGroups() {
+        return groupRepo.getAllGroups();
     }
 }

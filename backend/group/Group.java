@@ -1,132 +1,72 @@
-package backend.group;
-
-
-import backend.content.Post;
-import backend.user.User;
+package backend.groups;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class Group {
-    
-    private String ID;
+    private String groupId;
     private String name;
     private String description;
-    private String photoUrl;
-    private User primaryAdmin;
-    private List<User> members;
-    private List<User> admins;
-    private List<Post> posts;
-//    private ContentService contentService; // Content service for managing posts
-    public Group(String ID,String name, String description,String photoUrl ,User primaryAdmin) {
-        this.ID=ID;
+    private String groupPhotoPath; // Path to the group photo
+    private String primaryAdminId;
+    private List<String> adminIds = new ArrayList<>();
+    private List<String> memberIds = new ArrayList<>();
+    private List<String> postIds = new ArrayList<>();
+    private List<String> joinRequests = new ArrayList<>(); // New list to track join requests
+
+    public Group(String groupId, String name, String description, String groupPhotoPath, String primaryAdminId) {
+        this.groupId = groupId;
         this.name = name;
         this.description = description;
-        this.photoUrl=photoUrl;
-        this.primaryAdmin = primaryAdmin;
-        this.members = new ArrayList<>();
-        this.admins = new ArrayList<>();
-        this.posts = new ArrayList<>();
-        this.admins.add(primaryAdmin);
+        this.groupPhotoPath = groupPhotoPath;
+        this.primaryAdminId = primaryAdminId;
+        this.adminIds.add(primaryAdminId);
+        this.memberIds.add(primaryAdminId); // Creator is the first member
     }
 
-    // Getters and Setters
-    public String getID() {
-        return ID;
+    public String getGroupId() { return groupId; }
+    public String getName() { return name; }
+    public String getDescription() { return description; }
+    public String getGroupPhotoPath() { return groupPhotoPath; }
+    public String getPrimaryAdminId() { return primaryAdminId; }
+    public List<String> getAdminIds() { return adminIds; }
+    public List<String> getMemberIds() { return memberIds; }
+    public List<String> getPostIds() { return postIds; }
+    public List<String> getJoinRequests() { return joinRequests; }
+
+    public void setName(String name) { this.name = name; }
+    public void setDescription(String description) { this.description = description; }
+    public void setGroupPhotoPath(String groupPhotoPath) { this.groupPhotoPath = groupPhotoPath; }
+
+    public void addAdmin(String userId) {
+        if (!adminIds.contains(userId)) adminIds.add(userId);
     }
 
-    public void setID(String ID) {
-        this.ID = ID;
-    }
-    
-    public String getName() {
-        return name;
+    public void removeAdmin(String userId) {
+        adminIds.remove(userId);
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void addMember(String userId) {
+        if (!memberIds.contains(userId)) memberIds.add(userId);
     }
 
-    public String getDescription() {
-        return description;
+    public void removeMember(String userId) {
+        memberIds.remove(userId);
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void addPost(String postId) {
+        postIds.add(postId);
     }
 
-    public User getPrimaryAdmin() {
-        return primaryAdmin;
+    public void removePost(String postId) {
+        postIds.remove(postId);
     }
 
-    public void setPrimaryAdmin(User primaryAdmin) {
-        this.primaryAdmin = primaryAdmin;
+    public void addJoinRequest(String userId) {
+        if (!joinRequests.contains(userId)) joinRequests.add(userId);
     }
 
-    public String getPhotoUrl() {
-        return photoUrl;
-    }
-
-    public void setPhotoUrl(String photoUrl) {
-        this.photoUrl = photoUrl;
-    }
-    
-    public List<User> getMembers() {
-        return members;
-    }
-
-    public List<User> getAdmins() {
-        return admins;
-    }
-
-    public List<Post> getPosts() {
-        return posts;
-    }
-
-    // Add member
-    public void addMember(User user) {
-        if (!members.contains(user)) {
-            members.add(user);
-        }
-    }
-
-    // Remove member
-    public void removeMember(User user) {
-        members.remove(user);
-        admins.remove(user);
-    }
-    
-    public void addAdmin(User admin) {
-        if (!admins.contains(admin)) {
-            admins.add(admin);
-        }
-    }
-
-    public void removeAdmin(User admin) {
-        admins.remove(admin);
-    }
-
-    // Add post
-    public void addPost(Post post) {
-        posts.add(post);
-    }
-// Edit post (delegating to ContentService)
-    public boolean editPost(String postId, String newContent, User user) {
-        for (Post post : posts) {
-            if (post.getPostId().equals(postId)) {
-                return contentService.editContent(post, newContent, user, admins.contains(user));
-            }
-        }
-        return false;
-    }
-
-    // Delete post (delegating to ContentService)
-    public boolean deletePost(String postId, User user) {
-        for (Post post : posts) {
-            if (post.getPostId().equals(postId)) {
-                return contentService.deleteContent(post, user, admins.contains(user),this);
-            }
-        }
-        return false;
+    public void removeJoinRequest(String userId) {
+        joinRequests.remove(userId);
     }
 }
